@@ -78,6 +78,10 @@
     .grades-list { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .grade-hint { font-size: 12px; color: var(--muted); background: var(--surface-2); padding: 8px 12px; border-radius: 12px; }
 
+    .widget-box { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 18px; margin-bottom: 14px; }
+    .widget-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .widget-desc { font-size: 13px; color: var(--muted); line-height: 1.45; }
+
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
     .modal-backdrop.show { display: flex; }
     .sheet { width: 100%; max-width: 440px; background: var(--bg); border-radius: 28px 28px 0 0; padding: 20px; max-height: 88vh; overflow-y: auto; }
@@ -94,7 +98,7 @@
     .swatch-check { position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
 
     .bottom-nav { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 408px; background: var(--surface); border: 1px solid var(--border); border-radius: 26px; padding: 8px; display: flex; justify-content: space-around; box-shadow: 0 8px 25px rgba(0,0,0,0.08); z-index: 50; }
-    .nav-item { border: none; background: none; color: var(--muted); padding: 8px 16px; border-radius: 18px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .nav-item { border: none; background: none; color: var(--muted); padding: 8px 14px; border-radius: 18px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .nav-item.active { background: var(--accent-soft); color: var(--accent); }
     .hidden { display: none !important; }
   </style>
@@ -118,10 +122,10 @@
     <div class="hero-card">
       <div class="time-row">
         <div class="big-time" id="clock">10:45</div>
-        <div class="weekday" id="weekday-label">Суббота</div>
+        <div class="weekday" id="weekday-label">Воскресенье</div>
       </div>
-      <div class="date-sub" id="date-label">12 декабря 2026</div>
-      <div class="quarter-sub" id="sync-status">II четверть • Нажми «↻ АИС» для входа</div>
+      <div class="date-sub" id="date-label">13 декабря 2026</div>
+      <div class="quarter-sub" id="sync-status">II четверть • Нажми «↻ АИС» для загрузки</div>
 
       <div class="metrics-grid">
         <div class="metric-box">
@@ -161,42 +165,50 @@
 
   <!-- ОЦЕНКИ -->
   <div id="view-grades" class="hidden">
-    <div class="sec-head">
-      <div class="sec-title">Успеваемость по предметам</div>
-    </div>
+    <div class="sec-head"><div class="sec-title">Успеваемость по предметам</div></div>
     <div id="grades-container"></div>
+  </div>
+
+  <!-- ВИДЖЕТ -->
+  <div id="view-widget" class="hidden">
+    <div class="sec-head"><div class="sec-title">Виджет рабочего стола Android</div></div>
+    <div class="widget-box" style="border: 2px solid var(--accent);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-weight:700; color:var(--accent); font-size:13px;">⚛ СФЕРА • ДНЕВНИК</span>
+        <span style="font-weight:700; font-size:13px;" id="w-avg-preview">Балл: 4.72</span>
+      </div>
+      <div style="font-size:18px; font-weight:800; margin-bottom:4px;" id="w-lesson-preview">1. Обществознание</div>
+      <div style="font-size:13px; color:var(--muted);" id="w-hw-preview">ДЗ: §8 - читать • Далее: Алгебра</div>
+    </div>
+    <div class="widget-box">
+      <div class="widget-title">📲 Как поставить этот виджет на экран:</div>
+      <div class="widget-desc">
+        1. Нажми и удерживай пустое место на рабочем столе телефона или планшета.<br>
+        2. Выбери раздел <strong>«Виджеты»</strong>.<br>
+        3. Найди в списке приложение <strong>«Сфера»</strong> и перетащи его виджет на экран.<br>
+        4. После нажатия <strong>«↻ АИС»</strong> данные на виджете обновляются сами!
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- НИЖНЕЕ МЕНЮ -->
 <div class="bottom-nav">
-  <button class="nav-item active" onclick="switchView('home', this)">
-    <span>⊞</span>
-    Обзор
-  </button>
-  <button class="nav-item" onclick="switchView('schedule', this)">
-    <span>📅</span>
-    Неделя
-  </button>
-  <button class="nav-item" onclick="switchView('grades', this)">
-    <span>★</span>
-    Оценки
-  </button>
+  <button class="nav-item active" onclick="switchView('home', this)"><span>⊞</span>Обзор</button>
+  <button class="nav-item" onclick="switchView('schedule', this)"><span>📅</span>Неделя</button>
+  <button class="nav-item" onclick="switchView('grades', this)"><span>★</span>Оценки</button>
+  <button class="nav-item" onclick="switchView('widget', this)"><span>◫</span>Виджет</button>
 </div>
 
-<!-- МОДАЛКА MATERIAL YOU -->
 <div class="modal-backdrop" id="settings-modal" onclick="if(event.target===this) closeSettings()">
   <div class="sheet">
     <div class="sheet-head">
       <div style="font-size:18px; font-weight:700;">Внешний вид (Material You)</div>
       <button class="icon-btn" onclick="closeSettings()">✕</button>
     </div>
-
     <div class="mode-switch">
       <button class="mode-btn active" id="mode-light" onclick="setThemeMode('light')">☀ Светлая</button>
       <button class="mode-btn" id="mode-dark" onclick="setThemeMode('dark')">☾ Тёмная</button>
     </div>
-
     <div class="palette-grid" id="palette-grid"></div>
   </div>
 </div>
@@ -321,8 +333,10 @@
     document.getElementById("home-lessons").innerHTML = todayList.map(createLessonHTML).join("");
     document.getElementById("m-lessons").textContent = todayList.length;
 
-    if (todayList[0]) document.getElementById("live-now").textContent = todayList[0].name;
-    if (todayList[1]) document.getElementById("live-next").textContent = todayList[1].name;
+    const firstLesson = todayList[0] ? todayList[0].name : "Нет уроков";
+    const secondLesson = todayList[1] ? todayList[1].name : "Конец дня";
+    document.getElementById("live-now").textContent = firstLesson;
+    document.getElementById("live-next").textContent = secondLesson;
 
     document.getElementById("days-strip").innerHTML = days.map(d =>
       `<div class="day-tab ${d === selectedDay ? 'active' : ''}" onclick="selectedDay='${d}';renderApp()">${d}</div>`
@@ -343,7 +357,21 @@
       });
     });
 
-    if (totalCnt > 0) document.getElementById("m-avg").textContent = (totalSum / totalCnt).toFixed(2);
+    const avgStr = totalCnt > 0 ? (totalSum / totalCnt).toFixed(2) : "4.72";
+    document.getElementById("m-avg").textContent = avgStr;
+
+    // Обновление превью и нативного Android-виджета
+    document.getElementById("w-avg-preview").textContent = "Балл: " + avgStr;
+    document.getElementById("w-lesson-preview").textContent = "1. " + firstLesson;
+    document.getElementById("w-hw-preview").textContent = "ДЗ: " + (todayList[0]?.hw || "Без задания") + " • Далее: " + secondLesson;
+
+    if (window.AndroidAisBridge && window.AndroidAisBridge.updateWidget) {
+      window.AndroidAisBridge.updateWidget(
+        firstLesson,
+        "Далее: " + secondLesson + " • " + (todayList[0]?.hw || "Без ДЗ"),
+        "Балл: " + avgStr
+      );
+    }
 
     document.getElementById("grades-container").innerHTML = Object.keys(bySub).map(sub => {
       const list = bySub[sub];
@@ -364,7 +392,7 @@
   function switchView(view, btn) {
     document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
     if (btn) btn.classList.add("active");
-    ["home", "schedule", "grades"].forEach(v => document.getElementById("view-" + v).classList.toggle("hidden", v !== view));
+    ["home", "schedule", "grades", "widget"].forEach(v => document.getElementById("view-" + v).classList.toggle("hidden", v !== view));
   }
 
   function openSettings() { document.getElementById("settings-modal").classList.add("show"); }
