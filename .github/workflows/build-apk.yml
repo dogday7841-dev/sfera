@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Android APK with AIS WebView
 
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Build APK
+      - name: Build APK with Native WebView Bridge
         run: |
           mkdir -p www
           cp index.html www/index.html
@@ -27,6 +27,77 @@ jobs:
           npx cap init "Sfera" "ru.sfera.diary" --web-dir=www
           npx cap add android
           npx cap sync android
+
+          cat << 'EOF' > android/app/src/main/java/ru/sfera/diary/MainActivity.java
+          package ru.sfera.diary;
+
+          import android.app.Dialog;
+          import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  WebView mainWebView = getBridge().getWebView();
+                  mainWebView.addJavascriptInterface(new Object() {
+                      @JavascriptInterface
+                      public void openLogin(final String url) {
+                          runOnUiThread(() -> showAisDialog(url, mainWebView));
+                      }
+                  }, "AndroidAisBridge");
+              }
+
+              private void showAisDialog(String url, WebView mainWebView) {
+                  Dialog dialog = new Dialog(this, android.R.style.Theme_DeviceDefault_Light_NoActionBar_Fullscreen);
+                  WebView aisView = new WebView(this);
+                  WebSettings s = aisView.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  dialog.setContentView(aisView);
+
+                  aisView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public void onPageFinished(WebView view, String currentUrl) {
+                          if (currentUrl.contains("edu.gounn.ru/journal-app")) {
+                              String scraper = "(function(){" +
+                                  "var days={'Пн':[],'Вт':[],'Ср':[],'Чт':[],'Пт':[]};" +
+                                  "var cur='Пн';" +
+                                  "document.querySelectorAll('.dnevnik-day, .dnevnik-lesson, tr').forEach(function(el){" +
+                                  "  var txt=el.innerText||'';" +
+                                  "  if(txt.includes('Понедельник'))cur='Пн';" +
+                                  "  else if(txt.includes('Вторник'))cur='Вт';" +
+                                  "  else if(txt.includes('Среда'))cur='Ср';" +
+                                  "  else if(txt.includes('Четверг'))cur='Чт';" +
+                                  "  else if(txt.includes('Пятница'))cur='Пт';" +
+                                  "  var titleEl=el.querySelector('.dnevnik-lesson__subject, .lesson-name, td:nth-child(2)');" +
+                                  "  if(titleEl && titleEl.innerText.trim().length>2){" +
+                                  "    var hwEl=el.querySelector('.dnevnik-lesson__task, .task');" +
+                                  "    var mkEl=el.querySelector('.dnevnik-mark, .mark');" +
+                                  "    days[cur].push({n:days[cur].length+1,s:'',e:'',name:titleEl.innerText.trim(),hw:hwEl?hwEl.innerText.trim():'',mark:mkEl?mkEl.innerText.trim():''});" +
+                                  "  }" +
+                                  "});" +
+                                  "return JSON.stringify(days);" +
+                              "})();";
+                              view.evaluateJavascript(scraper, res -> {
+                                  if (res != null && res.length() > 40 && !res.equals("null")) {
+                                      mainWebView.evaluateJavascript("window.receiveAisData(" + res + ");", null);
+                                      dialog.dismiss();
+                                  }
+                              });
+                          }
+                      }
+                  });
+                  aisView.loadUrl(url);
+                  dialog.show();
+              }
+          }
+          EOF
+
           cd android && chmod +x gradlew && ./gradlew assembleDebug
 
       - uses: actions/upload-artifact@v4
