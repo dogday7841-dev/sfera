@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Сфера — Умный дневник</title>
+  <title>Сфера — Личный дневник</title>
   <style>
     :root {
       --bg: #F6F3EE;
@@ -44,13 +44,14 @@
     .metric-val { font-size: 20px; font-weight: 700; color: var(--accent); line-height: 1.1; }
     .metric-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
-    .live-pill { background: var(--surface-2); border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; overflow: hidden; white-space: nowrap; }
+    .live-pill { background: var(--surface-2); border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
     .live-current { color: var(--accent); font-weight: 600; }
 
     .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .sec-title { font-size: 17px; font-weight: 700; }
     .pill-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .accent-pill-btn { background: var(--accent); border: none; color: var(--accent-text); padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
     .lesson-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; }
     .lesson-top { display: flex; align-items: center; gap: 12px; }
@@ -62,11 +63,12 @@
     .lesson-name { font-size: 15px; font-weight: 600; }
     .lesson-hw-preview { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    .mark-chip { min-width: 30px; height: 30px; padding: 0 6px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+    .mark-chip { min-width: 30px; height: 30px; padding: 0 8px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; cursor: pointer; }
     .m5 { background: rgba(22, 163, 74, 0.14); color: var(--green); }
     .m4 { background: rgba(37, 99, 235, 0.14); color: var(--blue); }
     .m3 { background: rgba(217, 119, 6, 0.14); color: var(--amber); }
     .m2 { background: rgba(220, 38, 38, 0.14); color: var(--red); }
+    .add-mini { width: 28px; height: 28px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
     .days-strip { display: flex; gap: 8px; margin-bottom: 14px; }
     .day-tab { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 4px; text-align: center; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -75,7 +77,7 @@
     .grade-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 10px; }
     .grade-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .grade-avg { padding: 4px 10px; border-radius: 10px; font-weight: 700; font-size: 14px; background: var(--accent-soft); color: var(--accent); }
-    .grades-list { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .grades-list { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
     .grade-hint { font-size: 12px; color: var(--muted); background: var(--surface-2); padding: 8px 12px; border-radius: 12px; }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
@@ -83,9 +85,14 @@
     .sheet { width: 100%; max-width: 440px; background: var(--bg); border-radius: 28px 28px 0 0; padding: 20px; max-height: 88vh; overflow-y: auto; }
     .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 
-    .portal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 12px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
-    .portal-title { font-size: 15px; font-weight: 700; }
-    .portal-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .portal-btn { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left; color: var(--text); }
+    .portal-btn strong { display: block; font-size: 15px; margin-bottom: 2px; }
+    .portal-btn span { font-size: 12px; color: var(--muted); }
+
+    .field-input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; font-size: 15px; color: var(--text); margin-bottom: 12px; outline: none; }
+    .mark-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .pick-btn { padding: 14px; border-radius: 16px; border: 2px solid transparent; font-size: 18px; font-weight: 800; cursor: pointer; }
+    .pick-btn.selected { border-color: var(--text); transform: scale(1.03); }
 
     .mode-switch { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 4px; margin-bottom: 16px; }
     .mode-btn { flex: 1; border: none; background: none; padding: 10px; border-radius: 20px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
@@ -112,27 +119,28 @@
       <span>Сфера</span>
     </div>
     <div class="top-actions">
-      <button class="sync-pill" onclick="openPortalPicker()">↻ Дневник</button>
+      <button class="sync-pill" onclick="openPortalModal()">↻ Дневник</button>
       <button class="icon-btn" onclick="openSettings()" title="Внешний вид">🎨</button>
     </div>
   </div>
 
+  <!-- ОБЗОР -->
   <div id="view-home">
     <div class="hero-card">
       <div class="time-row">
-        <div class="big-time" id="clock">19:45</div>
-        <div class="weekday" id="weekday-label">воскресенье</div>
+        <div class="big-time" id="clock">10:45</div>
+        <div class="weekday" id="weekday-label">Воскресенье</div>
       </div>
       <div class="date-sub" id="date-label">13 декабря 2026</div>
-      <div class="quarter-sub" id="sync-status">II четверть до конца 17 дней</div>
+      <div class="quarter-sub" id="sync-status">II четверть • до конца 17 дней</div>
 
       <div class="metrics-grid">
         <div class="metric-box">
-          <div class="metric-val" id="m-lessons">7</div>
+          <div class="metric-val" id="m-lessons">6</div>
           <div class="metric-lbl">уроков</div>
         </div>
         <div class="metric-box">
-          <div class="metric-val" id="m-hw">8</div>
+          <div class="metric-val" id="m-hw">2</div>
           <div class="metric-lbl">дз на завтра</div>
         </div>
         <div class="metric-box">
@@ -143,9 +151,9 @@
 
       <div class="live-pill">
         <div class="dot"></div>
-        <span class="live-current" id="live-now">алгебра каб 44</span>
+        <span class="live-current" id="live-now">Алгебра каб 44</span>
         <span>→</span>
-        <span style="color:var(--muted)" id="live-next">английский 11:45</span>
+        <span style="color:var(--muted)" id="live-next">Английский 11:45</span>
       </div>
     </div>
 
@@ -156,13 +164,18 @@
     <div id="home-lessons"></div>
   </div>
 
+  <!-- НЕДЕЛЯ -->
   <div id="view-schedule" class="hidden">
     <div class="days-strip" id="days-strip"></div>
     <div id="week-lessons"></div>
   </div>
 
+  <!-- ОЦЕНКИ -->
   <div id="view-grades" class="hidden">
-    <div class="sec-head"><div class="sec-title">Успеваемость и прогноз</div></div>
+    <div class="sec-head">
+      <div class="sec-title">Успеваемость</div>
+      <button class="accent-pill-btn" onclick="openAddGradeModal('')">+ Добавить оценку</button>
+    </div>
     <div id="grades-container"></div>
   </div>
 </div>
@@ -173,31 +186,50 @@
   <button class="nav-item" onclick="switchView('grades', this)"><span>★</span>Оценки</button>
 </div>
 
-<!-- ВЫБОР ПЛАТФОРМЫ ДЛЯ ВХОДА -->
-<div class="modal-backdrop" id="portal-modal" onclick="if(event.target===this) closePortalPicker()">
+<!-- ВЫБОР ПОРТАЛА -->
+<div class="modal-backdrop" id="portal-modal" onclick="if(event.target===this) closePortalModal()">
   <div class="sheet">
     <div class="sheet-head">
-      <div style="font-size:18px; font-weight:700;">Выберите платформу</div>
-      <button class="icon-btn" onclick="closePortalPicker()">✕</button>
+      <div style="font-size:18px; font-weight:700;">Подключить электронный дневник</div>
+      <button class="icon-btn" onclick="closePortalModal()">✕</button>
     </div>
-    <div class="portal-card" onclick="launchPortal('https://edu.gounn.ru/journal-app')">
+    <button class="portal-btn" onclick="startPortalLogin('https://edu.gounn.ru/journal-app')">
       <div>
-        <div class="portal-title">Нижегородский АИС (edu.gounn.ru)</div>
-        <div class="portal-sub">Региональный дневник Нижегородской области</div>
+        <strong>Нижегородский АИС</strong>
+        <span>edu.gounn.ru • Вход через Госуслуги</span>
       </div>
-      <span style="font-size:18px; color:var(--accent);">›</span>
-    </div>
-    <div class="portal-card" onclick="launchPortal('https://myschool.edu.ru')">
+      <span style="font-size:20px; color:var(--accent)">›</span>
+    </button>
+    <button class="portal-btn" onclick="startPortalLogin('https://myschool.edu.ru')">
       <div>
-        <div class="portal-title">ФГИС «Моя школа» (myschool.edu.ru)</div>
-        <div class="portal-sub">Единый федеральный дневник Госуслуги</div>
+        <strong>ФГИС «Моя школа»</strong>
+        <span>myschool.edu.ru • Для всех регионов РФ</span>
       </div>
-      <span style="font-size:18px; color:var(--accent);">›</span>
-    </div>
+      <span style="font-size:20px; color:var(--accent)">›</span>
+    </button>
   </div>
 </div>
 
-<!-- НАСТРОЙКИ MATERIAL YOU -->
+<!-- ДОБАВЛЕНИЕ ОЦЕНКИ -->
+<div class="modal-backdrop" id="grade-modal" onclick="if(event.target===this) closeGradeModal()">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div style="font-size:18px; font-weight:700;">Новая оценка</div>
+      <button class="icon-btn" onclick="closeGradeModal()">✕</button>
+    </div>
+    <input class="field-input" id="grade-subject-input" list="subjects-datalist" placeholder="Название предмета (например: Алгебра)" />
+    <datalist id="subjects-datalist"></datalist>
+    <div class="mark-picker">
+      <button class="pick-btn m5 selected" onclick="selectMarkValue(5, this)">5</button>
+      <button class="pick-btn m4" onclick="selectMarkValue(4, this)">4</button>
+      <button class="pick-btn m3" onclick="selectMarkValue(3, this)">3</button>
+      <button class="pick-btn m2" onclick="selectMarkValue(2, this)">2</button>
+    </div>
+    <button class="accent-pill-btn" style="width:100%; padding:14px; font-size:15px;" onclick="saveNewGrade()">Сохранить оценку</button>
+  </div>
+</div>
+
+<!-- НАСТРОЙКИ ТЕМЫ -->
 <div class="modal-backdrop" id="settings-modal" onclick="if(event.target===this) closeSettings()">
   <div class="sheet">
     <div class="sheet-head">
@@ -265,29 +297,32 @@
 
   function setThemeMode(mode) { currentMode = mode; localStorage.setItem("diary_mode", mode); applyTheme(); }
 
-  const defaultData = {
+  const defaultSchedule = {
     "Пн": [
-      { n: 1, s: "08:00", e: "08:40", name: "Разговоры о важном", hw: "Без задания", mark: "" },
-      { n: 2, s: "08:50", e: "09:30", name: "Обществознание", hw: "§8 - читать", mark: "4" },
-      { n: 3, s: "09:45", e: "10:25", name: "Алгебра", hw: "№ 412 (а, б)", mark: "5" }
+      { n: 1, s: "08:00", e: "08:40", name: "Разговоры о важном", room: "каб 201", hw: "Без домашнего задания", mark: "" },
+      { n: 2, s: "08:50", e: "09:30", name: "Обществознание", room: "каб 305", hw: "§8 - читать", mark: "4" },
+      { n: 3, s: "09:45", e: "10:25", name: "Алгебра", room: "каб 44", hw: "№ 412 (а, б)", mark: "5" },
+      { n: 4, s: "11:45", e: "12:25", name: "Английский язык", room: "каб 108", hw: "Workbook p. 34", mark: "5" }
     ],
     "Вт": [
-      { n: 1, s: "08:00", e: "08:40", name: "Геометрия", hw: "Теорема Пифагора", mark: "4" },
-      { n: 2, s: "08:50", e: "09:30", name: "Русский язык", hw: "Упр. 184", mark: "5" }
+      { n: 1, s: "08:00", e: "08:40", name: "Геометрия", room: "каб 44", hw: "Теорема Пифагора", mark: "4" },
+      { n: 2, s: "08:50", e: "09:30", name: "Русский язык", room: "каб 212", hw: "Упр. 184", mark: "5" }
     ],
-    "Ср": [{ n: 1, s: "08:00", e: "08:40", name: "Физика", hw: "§ 24, вопросы", mark: "5" }],
-    "Чт": [{ n: 1, s: "08:00", e: "08:40", name: "История", hw: "§ 15, конспект", mark: "5" }],
-    "Пт": [{ n: 1, s: "08:00", e: "08:40", name: "Информатика", hw: "Повторить циклы", mark: "5" }]
+    "Ср": [{ n: 1, s: "08:00", e: "08:40", name: "Физика", room: "каб 310", hw: "§ 24, вопросы", mark: "5" }],
+    "Чт": [{ n: 1, s: "08:00", e: "08:40", name: "История", room: "каб 305", hw: "§ 15, конспект", mark: "5" }],
+    "Пт": [{ n: 1, s: "08:00", e: "08:40", name: "Информатика", room: "каб 402", hw: "Повторить циклы", mark: "5" }]
   };
 
-  let diaryData = JSON.parse(localStorage.getItem("sfera_real_diary") || "null") || defaultData;
+  let diaryData = JSON.parse(localStorage.getItem("sfera_real_diary") || "null") || defaultSchedule;
+  let manualGrades = JSON.parse(localStorage.getItem("sfera_manual_grades") || "{}");
   let selectedDay = "Пн";
+  let pickedMark = 5;
 
-  function openPortalPicker() { document.getElementById("portal-modal").classList.add("show"); }
-  function closePortalPicker() { document.getElementById("portal-modal").classList.remove("show"); }
+  function openPortalModal() { document.getElementById("portal-modal").classList.add("show"); }
+  function closePortalModal() { document.getElementById("portal-modal").classList.remove("show"); }
 
-  function launchPortal(url) {
-    closePortalPicker();
+  function startPortalLogin(url) {
+    closePortalModal();
     if (window.AndroidAisBridge && window.AndroidAisBridge.openLogin) {
       window.AndroidAisBridge.openLogin(url);
     } else {
@@ -301,25 +336,58 @@
       if (parsed && Object.keys(parsed).length > 0) {
         diaryData = parsed;
         localStorage.setItem("sfera_real_diary", JSON.stringify(diaryData));
-        document.getElementById("sync-status").textContent = "Данные обновлены ✓";
+        document.getElementById("sync-status").textContent = "II четверть • Синхронизировано ✓";
         renderApp();
       }
     } catch (e) { console.error(e); }
   };
 
+  function openAddGradeModal(subject) {
+    document.getElementById("grade-subject-input").value = subject || "";
+    document.getElementById("grade-modal").classList.add("show");
+  }
+  function closeGradeModal() { document.getElementById("grade-modal").classList.remove("show"); }
+
+  function selectMarkValue(val, btn) {
+    pickedMark = val;
+    document.querySelectorAll(".pick-btn").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+  }
+
+  function saveNewGrade() {
+    const sub = document.getElementById("grade-subject-input").value.trim();
+    if (!sub) return;
+    if (!manualGrades[sub]) manualGrades[sub] = [];
+    manualGrades[sub].push(pickedMark);
+    localStorage.setItem("sfera_manual_grades", JSON.stringify(manualGrades));
+    closeGradeModal();
+    renderApp();
+  }
+
+  function removeManualGrade(sub, idx) {
+    if (manualGrades[sub]) {
+      manualGrades[sub].splice(idx, 1);
+      if (manualGrades[sub].length === 0) delete manualGrades[sub];
+      localStorage.setItem("sfera_manual_grades", JSON.stringify(manualGrades));
+      renderApp();
+    }
+  }
+
   function createLessonHTML(item) {
     const m = String(item.mark || "").trim();
     const markClass = m.startsWith("5") ? "m5" : m.startsWith("4") ? "m4" : m.startsWith("3") ? "m3" : "m2";
+    const safeName = item.name.replace(/'/g, "");
     return `
       <div class="lesson-card">
         <div class="lesson-top">
           <div class="lesson-num">${item.n || ""}</div>
           <div class="lesson-times"><strong>${item.s || ""}</strong><span>${item.e ? "-" + item.e : ""}</span></div>
           <div class="lesson-main">
-            <div class="lesson-name">${item.name}</div>
+            <div class="lesson-name">${item.name} ${item.room ? '<span style="font-size:12px;color:var(--muted)">• ' + item.room + '</span>' : ''}</div>
             <div class="lesson-hw-preview">${item.hw || "Без задания"}</div>
           </div>
           ${m ? `<div class="mark-chip ${markClass}">${m}</div>` : ""}
+          <button class="add-mini" onclick="openAddGradeModal('${safeName}')" title="Добавить оценку">+</button>
         </div>
       </div>
     `;
@@ -333,11 +401,15 @@
     document.getElementById("home-lessons").innerHTML = todayList.map(createLessonHTML).join("");
     document.getElementById("m-lessons").textContent = todayList.length;
 
-    const hwCount = todayList.filter(x => x.hw && x.hw.length > 2 && !x.hw.toLowerCase().includes("без")).length;
+    const hwCount = todayList.filter(x => x.hw && !x.hw.toLowerCase().includes("без")).length;
     document.getElementById("m-hw").textContent = hwCount;
 
-    if (todayList[0]) document.getElementById("live-now").textContent = todayList[0].name;
-    if (todayList[1]) document.getElementById("live-next").textContent = todayList[1].name + (todayList[1].s ? " " + todayList[1].s : "");
+    const first = todayList[0];
+    const second = todayList[1];
+    const nowText = first ? `${first.name} ${first.room || ""}`.trim() : "Уроков нет";
+    const nextText = second ? `${second.name} ${second.s || ""}`.trim() : "Конец дня";
+    document.getElementById("live-now").textContent = nowText;
+    document.getElementById("live-next").textContent = nextText;
 
     document.getElementById("days-strip").innerHTML = days.map(d =>
       `<div class="day-tab ${d === selectedDay ? 'active' : ''}" onclick="selectedDay='${d}';renderApp()">${d}</div>`
@@ -345,51 +417,71 @@
     document.getElementById("week-lessons").innerHTML = todayList.map(createLessonHTML).join("");
 
     const bySub = {};
-    let totalSum = 0, totalCnt = 0;
     days.forEach(d => {
       (diaryData[d] || []).forEach(l => {
-        if (!bySub[l.name]) bySub[l.name] = [];
-        if (l.avgHint && !bySub[l.name]._avg) bySub[l.name]._avg = l.avgHint;
-        const marks = String(l.mark || "").split(/[,\s]+/);
-        marks.forEach(mk => {
-          const num = parseInt(mk);
-          if (num >= 2 && num <= 5) {
-            bySub[l.name].push(num);
-            totalSum += num;
-            totalCnt++;
-          }
-        });
+        if (!bySub[l.name]) bySub[l.name] = { ais: [], manual: [] };
+        const num = parseInt(l.mark);
+        if (num >= 2 && num <= 5) bySub[l.name].ais.push(num);
       });
     });
 
-    if (totalCnt > 0) document.getElementById("m-avg").textContent = (totalSum / totalCnt).toFixed(2);
+    Object.keys(manualGrades).forEach(sub => {
+      if (!bySub[sub]) bySub[sub] = { ais: [], manual: [] };
+      bySub[sub].manual = [...manualGrades[sub]];
+    });
 
-    document.getElementById("grades-container").innerHTML = Object.keys(bySub).map(sub => {
-      const list = bySub[sub];
-      const avg = list.length ? (list.reduce((a, b) => a + b, 0) / list.length).toFixed(2) : (list._avg || "—");
-      let need = 0, sum = list.reduce((a, b) => a + b, 0), cnt = list.length;
-      while (cnt > 0 && (sum + need * 5) / (cnt + need) < 4.5 && need < 15) need++;
-      const hint = cnt === 0 ? "Оценки загружены из итоговой таблицы" : (parseFloat(avg) >= 4.5 ? "Пятёрка в четверти уже выходит 🎉" : `До оценки 5 нужно пятёрок подряд: <strong>${need} шт.</strong>`);
+    let totalSum = 0, totalCnt = 0;
+    const allSubjects = Object.keys(bySub);
+    document.getElementById("subjects-datalist").innerHTML = allSubjects.map(s => `<option value="${s}">`).join("");
+
+    document.getElementById("grades-container").innerHTML = allSubjects.map(sub => {
+      const aisList = bySub[sub].ais;
+      const manList = bySub[sub].manual;
+      const fullList = [...aisList, ...manList];
+      fullList.forEach(n => { totalSum += n; totalCnt++; });
+
+      const avgVal = fullList.length ? (fullList.reduce((a, b) => a + b, 0) / fullList.length) : 0;
+      const avgStr = fullList.length ? avgVal.toFixed(2) : "—";
+      const safeSub = sub.replace(/'/g, "");
+
+      let hint = "Добавьте оценки для расчёта прогноза";
+      if (fullList.length > 0) {
+        if (avgVal >= 4.5) hint = "Отличный темп! Выходит твёрдая пятёрка";
+        else {
+          let need = 0, s = fullList.reduce((a, b) => a + b, 0), c = fullList.length;
+          while ((s + need * 5) / (c + need) < 4.5 && need < 20) need++;
+          hint = `До пятёрки (4.50) нужно пятёрок подряд: ${need}`;
+        }
+      }
+
+      const aisHtml = aisList.map(m => `<div class="mark-chip m${m}">${m}</div>`).join("");
+      const manHtml = manList.map((m, idx) => `<div class="mark-chip m${m}" onclick="removeManualGrade('${safeSub}', ${idx})" title="Нажмите, чтобы удалить">${m}</div>`).join("");
+
       return `
         <div class="grade-card">
-          <div class="grade-head"><strong>${sub}</strong><span class="grade-avg">${avg}</span></div>
-          <div class="grades-list">${list.length ? list.map(m => `<div class="mark-chip m${m}">${m}</div>`).join("") : '<span style="font-size:12px;color:var(--muted)">Итоговый/средний балл учтён</span>'}</div>
+          <div class="grade-head">
+            <strong>${sub}</strong>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="grade-avg">${avgStr}</span>
+              <button class="add-mini" onclick="openAddGradeModal('${safeSub}')">+</button>
+            </div>
+          </div>
+          <div class="grades-list">${aisHtml}${manHtml || (!aisHtml ? '<span style="font-size:12px;color:var(--muted)">Оценок пока нет</span>' : '')}</div>
           <div class="grade-hint">${hint}</div>
         </div>
       `;
     }).join("");
 
+    const finalAvg = totalCnt > 0 ? (totalSum / totalCnt).toFixed(2) : "—";
+    document.getElementById("m-avg").textContent = finalAvg;
+
     if (window.AndroidAisBridge && window.AndroidAisBridge.updateWidget) {
-      const nowTxt = todayList[0] ? todayList[0].name : "Нет уроков";
-      const nextTxt = todayList[1] ? (todayList[1].name + (todayList[1].s ? " " + todayList[1].s : "")) : "Уроки окончены";
-      const avgTxt = totalCnt > 0 ? (totalSum / totalCnt).toFixed(2) : "—";
       window.AndroidAisBridge.updateWidget(
-        String(todayList.length) + " уроков",
-        String(hwCount) + " дз на завтра",
-        String(Math.max(0, todayList.length - 1)) + " осталось",
-        nowTxt,
-        nextTxt,
-        avgTxt
+        String(todayList.length),
+        String(hwCount),
+        String(Math.max(0, todayList.length - 1)),
+        nowText,
+        nextText
       );
     }
   }
@@ -406,10 +498,10 @@
   function updateClock() {
     const now = new Date();
     document.getElementById("clock").textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-    const daysRu = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
-    const monthsRu = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
-    document.getElementById("weekday-label").textContent = daysRu[now.getDay()];
-    document.getElementById("date-label").textContent = now.getDate() + " " + monthsRu[now.getMonth()] + " " + now.getFullYear();
+    const wdays = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+    const months = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+    document.getElementById("weekday-label").textContent = wdays[now.getDay()];
+    document.getElementById("date-label").textContent = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
   }
   setInterval(updateClock, 1000);
   updateClock();
