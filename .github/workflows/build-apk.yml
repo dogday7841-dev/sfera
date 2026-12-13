@@ -1,4 +1,4 @@
-name: Build Android APK with AIS WebView and Home Widget
+name: Build Android APK with AIS WebView and Widget
 
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Build APK with AIS WebView and Widget
+      - name: Build APK with Native WebView and Home Widget
         run: |
           mkdir -p www
           cp index.html www/index.html
@@ -30,51 +30,78 @@ jobs:
 
           mkdir -p android/app/src/main/res/layout
           mkdir -p android/app/src/main/res/xml
+          mkdir -p android/app/src/main/res/drawable
+
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_bg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#F6F3EE" />
+              <corners android:radius="20dp" />
+              <stroke android:width="1dp" android:color="#E2DDD5" />
+          </shape>
+          EOF
 
           cat << 'EOF' > android/app/src/main/res/layout/sfera_widget.xml
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
+              android:background="@drawable/widget_bg"
               android:orientation="vertical"
-              android:background="#F6F3EE"
               android:padding="14dp">
-              <TextView
-                  android:id="@+id/widget_header"
-                  android:layout_width="wrap_content"
+
+              <LinearLayout
+                  android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:text="⚛ Сфера • Дневник"
-                  android:textColor="#D97757"
-                  android:textSize="12sp"
-                  android:textStyle="bold" />
+                  android:orientation="horizontal">
+                  <TextView
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:text="Сфера • Дневник"
+                      android:textColor="#D97757"
+                      android:textSize="13sp"
+                      android:textStyle="bold" />
+                  <TextView
+                      android:id="@+id/widget_avg"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="4.72"
+                      android:textColor="#1F1D1A"
+                      android:textSize="13sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+
               <TextView
                   android:id="@+id/widget_lesson"
-                  android:layout_width="wrap_content"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="6dp"
+                  android:text="Открой Сферу для синхронизации"
+                  android:textColor="#1F1D1A"
+                  android:textSize="16sp"
+                  android:textStyle="bold" />
+
+              <TextView
+                  android:id="@+id/widget_hw"
+                  android:layout_width="match_parent"
                   android:layout_height="wrap_content"
                   android:layout_marginTop="4dp"
-                  android:text="Открой приложение для синхронизации"
-                  android:textColor="#1F1D1A"
-                  android:textSize="15sp"
-                  android:textStyle="bold" />
-              <TextView
-                  android:id="@+id/widget_sub"
-                  android:layout_width="wrap_content"
-                  android:layout_height="wrap_content"
-                  android:layout_marginTop="2dp"
-                  android:text="Нажми ↻ АИС внутри Сферы"
+                  android:text="Нажми на виджет, чтобы открыть расписание"
                   android:textColor="#78736C"
-                  android:textSize="12sp" />
+                  android:textSize="12sp"
+                  android:maxLines="2" />
           </LinearLayout>
           EOF
 
           cat << 'EOF' > android/app/src/main/res/xml/sfera_widget_info.xml
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-              android:minWidth="250dp"
-              android:minHeight="70dp"
-              android:updatePeriodMillis="1800000"
               android:initialLayout="@layout/sfera_widget"
+              android:minWidth="250dp"
+              android:minHeight="80dp"
               android:resizeMode="horizontal|vertical"
+              android:updatePeriodMillis="1800000"
               android:widgetCategory="home_screen" />
           EOF
 
@@ -91,35 +118,38 @@ jobs:
           import android.widget.RemoteViews;
 
           public class SferaWidgetProvider extends AppWidgetProvider {
+              public static void updateAllWidgets(Context context) {
+                  AppWidgetManager manager = AppWidgetManager.getInstance(context);
+                  int[] ids = manager.getAppWidgetIds(new ComponentName(context, SferaWidgetProvider.class));
+                  for (int id : ids) {
+                      updateAppWidget(context, manager, id);
+                  }
+              }
+
+              static void updateAppWidget(Context context, AppWidgetManager manager, int appWidgetId) {
+                  SharedPreferences prefs = context.getSharedPreferences("SferaWidgetPrefs", Context.MODE_PRIVATE);
+                  String lesson = prefs.getString("lesson", "Уроки не загружены");
+                  String hw = prefs.getString("hw", "Нажми «↻ АИС» внутри приложения");
+                  String avg = prefs.getString("avg", "—");
+
+                  RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.sfera_widget);
+                  views.setTextViewText(R.id.widget_lesson, lesson);
+                  views.setTextViewText(R.id.widget_hw, hw);
+                  views.setTextViewText(R.id.widget_avg, "Балл: " + avg);
+
+                  Intent intent = new Intent(context, MainActivity.class);
+                  PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                  views.setOnClickPendingIntent(R.id.widget_lesson, pendingIntent);
+                  views.setOnClickPendingIntent(R.id.widget_hw, pendingIntent);
+
+                  manager.updateAppWidget(appWidgetId, views);
+              }
+
               @Override
               public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
                   for (int appWidgetId : appWidgetIds) {
                       updateAppWidget(context, appWidgetManager, appWidgetId);
                   }
-              }
-
-              public static void updateAll(Context context) {
-                  AppWidgetManager mgr = AppWidgetManager.getInstance(context);
-                  int[] ids = mgr.getAppWidgetIds(new ComponentName(context, SferaWidgetProvider.class));
-                  for (int id : ids) {
-                      updateAppWidget(context, mgr, id);
-                  }
-              }
-
-              static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
-                  SharedPreferences prefs = context.getSharedPreferences("SferaPrefs", Context.MODE_PRIVATE);
-                  String lesson = prefs.getString("w_lesson", "Нет активных уроков");
-                  String sub = prefs.getString("w_sub", "Нажми чтобы открыть Сферу");
-
-                  RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.sfera_widget);
-                  views.setTextViewText(R.id.widget_lesson, lesson);
-                  views.setTextViewText(R.id.widget_sub, sub);
-
-                  Intent intent = new Intent(context, MainActivity.class);
-                  PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE);
-                  views.setOnClickPendingIntent(R.id.widget_lesson, pendingIntent);
-
-                  appWidgetManager.updateAppWidget(appWidgetId, views);
               }
           }
           EOF
@@ -134,7 +164,6 @@ jobs:
           import android.os.Bundle;
           import android.view.Gravity;
           import android.view.ViewGroup;
-          import android.webkit.CookieManager;
           import android.webkit.JavascriptInterface;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
@@ -142,7 +171,6 @@ jobs:
           import android.widget.Button;
           import android.widget.LinearLayout;
           import android.widget.TextView;
-          import android.widget.Toast;
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
@@ -157,30 +185,33 @@ jobs:
                       }
 
                       @JavascriptInterface
-                      public void updateWidget(final String lesson, final String sub) {
-                          SharedPreferences prefs = getSharedPreferences("SferaPrefs", Context.MODE_PRIVATE);
-                          prefs.edit().putString("w_lesson", lesson).putString("w_sub", sub).apply();
-                          SferaWidgetProvider.updateAll(MainActivity.this);
+                      public void updateWidget(final String lesson, final String hw, final String avg) {
+                          SharedPreferences prefs = getSharedPreferences("SferaWidgetPrefs", Context.MODE_PRIVATE);
+                          prefs.edit().putString("lesson", lesson).putString("hw", hw).putString("avg", avg).apply();
+                          SferaWidgetProvider.updateAllWidgets(MainActivity.this);
                       }
                   }, "AndroidAisBridge");
               }
 
               private void showAisDialog(String url, WebView mainWebView) {
                   Dialog dialog = new Dialog(this, android.R.style.Theme_DeviceDefault_Light_NoActionBar_Fullscreen);
+
                   LinearLayout root = new LinearLayout(this);
                   root.setOrientation(LinearLayout.VERTICAL);
+                  root.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-                  LinearLayout bar = new LinearLayout(this);
-                  bar.setOrientation(LinearLayout.HORIZONTAL);
-                  bar.setBackgroundColor(Color.parseColor("#1F1D1A"));
-                  bar.setPadding(24, 18, 24, 18);
-                  bar.setGravity(Gravity.CENTER_VERTICAL);
+                  LinearLayout topBar = new LinearLayout(this);
+                  topBar.setOrientation(LinearLayout.HORIZONTAL);
+                  topBar.setBackgroundColor(Color.parseColor("#1F1D1A"));
+                  topBar.setPadding(24, 18, 24, 18);
+                  topBar.setGravity(Gravity.CENTER_VERTICAL);
 
                   TextView title = new TextView(this);
-                  title.setText("Войди и открой Дневник");
+                  title.setText("Открой дневник и нажми →");
                   title.setTextColor(Color.WHITE);
-                  title.setTextSize(14f);
-                  title.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                  title.setTextSize(13f);
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                  title.setLayoutParams(lp);
 
                   Button grabBtn = new Button(this);
                   grabBtn.setText("✓ Забрать уроки");
@@ -192,28 +223,24 @@ jobs:
                   closeBtn.setBackgroundColor(Color.TRANSPARENT);
                   closeBtn.setTextColor(Color.WHITE);
 
-                  bar.addView(title);
-                  bar.addView(grabBtn);
-                  bar.addView(closeBtn);
+                  topBar.addView(title);
+                  topBar.addView(grabBtn);
+                  topBar.addView(closeBtn);
 
                   WebView aisView = new WebView(this);
-                  aisView.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                  aisView.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
                   WebSettings s = aisView.getSettings();
                   s.setJavaScriptEnabled(true);
                   s.setDomStorageEnabled(true);
-                  s.setUserAgentString("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
-                  CookieManager.getInstance().setAcceptCookie(true);
-                  CookieManager.getInstance().setAcceptThirdPartyCookies(aisView, true);
-
                   aisView.setWebViewClient(new WebViewClient());
-                  aisView.loadUrl(url);
 
                   closeBtn.setOnClickListener(v -> dialog.dismiss());
+
                   grabBtn.setOnClickListener(v -> {
-                      String scraper = "(function(){" +
+                      String js = "(function(){" +
                           "var days={'Пн':[],'Вт':[],'Ср':[],'Чт':[],'Пт':[]};" +
                           "var cur='Пн';" +
-                          "var lines=(document.body.innerText||'').split('\n').map(function(x){return x.trim();}).filter(Boolean);" +
+                          "var lines=(document.body.innerText||'').split(String.fromCharCode(10)).map(function(x){return x.trim();}).filter(Boolean);" +
                           "for(var i=0;i<lines.length;i++){" +
                           "  var t=lines[i];" +
                           "  if(t.indexOf('Понедельник')===0)cur='Пн';" +
@@ -221,54 +248,43 @@ jobs:
                           "  else if(t.indexOf('Среда')===0)cur='Ср';" +
                           "  else if(t.indexOf('Четверг')===0)cur='Чт';" +
                           "  else if(t.indexOf('Пятница')===0)cur='Пт';" +
-                          "  var m=t.match(/^(\d+)\.\s*(.+)$/);" +
-                          "  if(m && m[2].length>2 && m[2].length<45){" +
-                          "    var next1=lines[i+1]||'';" +
-                          "    var next2=lines[i+2]||'';" +
-                          "    var timeM=next1.match(/(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})/);" +
-                          "    var hw=timeM?next2:next1;" +
-                          "    if(hw.match(/^\d+\./)||hw.indexOf('Понедельник')===0||hw.indexOf('Вторник')===0||hw.indexOf('Среда')===0||hw.indexOf('Четверг')===0||hw.indexOf('Пятница')===0)hw='';" +
+                          "  if(t.length>2 && t.charAt(1)==='.' && t.charAt(0)>='1' && t.charAt(0)<='8'){" +
+                          "    var name=t.substring(2).trim();" +
+                          "    var time=(lines[i+1]&&lines[i+1].indexOf(':')>-1)?lines[i+1]:'';" +
+                          "    var hw=(lines[i+2]&&lines[i+2].length>1)?lines[i+2]:'';" +
                           "    var mk='';" +
-                          "    for(var k=1;k<=4;k++){if(lines[i+k]&&lines[i+k].match(/^[2-5]([+-]|\/\d)?$/)){mk=lines[i+k];break;}}" +
-                          "    days[cur].push({n:parseInt(m[1]),s:timeM?timeM[1]:'',e:timeM?timeM[2]:'',name:m[2],hw:hw,mark:mk});" +
+                          "    for(var k=1;k<=4;k++){var c=lines[i+k]||'';if(c.length<=3&&(c.charAt(0)==='5'||c.charAt(0)==='4'||c.charAt(0)==='3'||c.charAt(0)==='2')){mk=c;break;}}" +
+                          "    days[cur].push({n:days[cur].length+1,s:time.split('-')[0]||'',e:time.split('-')[1]||'',name:name,hw:hw,mark:mk});" +
                           "  }" +
                           "}" +
                           "return JSON.stringify(days);" +
                       "})();";
 
-                      aisView.evaluateJavascript(scraper, res -> {
-                          if (res != null && res.length() > 45 && !res.equals("null")) {
+                      aisView.evaluateJavascript(js, res -> {
+                          if (res != null && !res.equals("null")) {
                               mainWebView.evaluateJavascript("window.receiveAisData(" + res + ");", null);
-                              Toast.makeText(MainActivity.this, "Данные загружены!", Toast.LENGTH_SHORT).show();
-                              dialog.dismiss();
-                          } else {
-                              Toast.makeText(MainActivity.this, "Открой страницу Дневника с уроками и нажми снова", Toast.LENGTH_LONG).show();
                           }
+                          dialog.dismiss();
                       });
                   });
 
-                  root.addView(bar);
+                  root.addView(topBar);
                   root.addView(aisView);
                   dialog.setContentView(root);
+                  aisView.loadUrl(url);
                   dialog.show();
               }
           }
           EOF
 
           python3 -c '
-          path = "android/app/src/main/AndroidManifest.xml"
-          with open(path, "r") as f:
-              txt = f.read()
-          receiver = """        <receiver android:name=".SferaWidgetProvider" android:exported="true">
-              <intent-filter>
-                  <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-              </intent-filter>
-              <meta-data android:name="android.appwidget.provider" android:resource="@xml/sfera_widget_info" />
-          </receiver>
-          </application>"""
-          txt = txt.replace("</application>", receiver)
-          with open(path, "w") as f:
-              f.write(txt)
+          p = "android/app/src/main/AndroidManifest.xml"
+          txt = open(p).read()
+          widget_xml = "        <receiver android:name=".SferaWidgetProvider" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/sfera_widget_info" /></receiver>
+    </application>"
+          if "SferaWidgetProvider" not in txt:
+              txt = txt.replace("</application>", widget_xml)
+              open(p, "w").write(txt)
           '
 
           cd android && chmod +x gradlew && ./gradlew assembleDebug
