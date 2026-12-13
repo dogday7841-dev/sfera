@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Сфера — Личный дневник</title>
+  <title>Сфера — Дневник</title>
   <style>
     :root {
       --bg: #F6F3EE;
@@ -20,7 +20,6 @@
       --amber: #D97706;
       --red: #DC2626;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; padding-bottom: 92px; transition: background 0.25s, color 0.25s; }
     .app { width: 100%; max-width: 440px; padding: 16px; }
@@ -30,11 +29,11 @@
     .brand-icon { width: 34px; height: 34px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 18px; }
     .top-actions { display: flex; gap: 8px; }
     .icon-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; }
-    .sync-pill { background: var(--accent); color: var(--accent-text); border: none; border-radius: 20px; padding: 0 14px; height: 38px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .sync-pill { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 20px; padding: 0 14px; height: 38px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
 
     .hero-card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
     .time-row { display: flex; align-items: baseline; gap: 10px; }
-    .big-time { font-size: 38px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+    .big-time { font-size: 40px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
     .weekday { font-size: 16px; color: var(--muted); font-weight: 500; }
     .date-sub { font-size: 15px; font-weight: 600; margin-top: 6px; }
     .quarter-sub { font-size: 13px; color: var(--muted); margin-top: 2px; margin-bottom: 16px; }
@@ -50,8 +49,7 @@
 
     .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .sec-title { font-size: 17px; font-weight: 700; }
-    .pill-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 7px 13px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .pill-btn.accent { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .pill-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
     .lesson-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; }
     .lesson-top { display: flex; align-items: center; gap: 12px; }
@@ -62,45 +60,44 @@
     .lesson-main { flex: 1; }
     .lesson-name { font-size: 15px; font-weight: 600; }
     .lesson-hw-preview { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-    .mark-chip { min-width: 32px; height: 32px; padding: 0 8px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; cursor: pointer; }
-    .m5 { background: rgba(22, 163, 74, 0.14); color: var(--green); }
-    .m4 { background: rgba(37, 99, 235, 0.14); color: var(--blue); }
-    .m3 { background: rgba(217, 119, 6, 0.14); color: var(--amber); }
-    .m2 { background: rgba(220, 38, 38, 0.14); color: var(--red); }
+    .room-badge { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--surface-2); padding: 4px 8px; border-radius: 8px; }
 
     .days-strip { display: flex; gap: 6px; margin-bottom: 14px; }
     .day-tab { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 4px; text-align: center; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); }
     .day-tab.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 
-    .grade-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 10px; }
-    .grade-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .grade-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+    .grade-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .grade-avg { padding: 4px 10px; border-radius: 10px; font-weight: 700; font-size: 14px; background: var(--accent-soft); color: var(--accent); }
-    .grades-list { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
-    .add-mini { width: 32px; height: 32px; border-radius: 10px; border: 1px dashed var(--border); background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .grades-list { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .mark-chip { min-width: 30px; height: 30px; padding: 0 6px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; cursor: pointer; border: none; }
+    .m5 { background: rgba(22, 163, 74, 0.16); color: var(--green); }
+    .m4 { background: rgba(37, 99, 235, 0.16); color: var(--blue); }
+    .m3 { background: rgba(217, 119, 6, 0.16); color: var(--amber); }
+    .m2 { background: rgba(220, 38, 38, 0.16); color: var(--red); }
+    .m-add { background: var(--surface-2); color: var(--text); }
     .grade-hint { font-size: 12px; color: var(--muted); background: var(--surface-2); padding: 8px 12px; border-radius: 12px; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
     .modal-backdrop.show { display: flex; }
     .sheet { width: 100%; max-width: 440px; background: var(--bg); border-radius: 28px 28px 0 0; padding: 20px; max-height: 88vh; overflow-y: auto; }
     .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 
-    .portal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-    .portal-title { font-size: 15px; font-weight: 700; }
-    .portal-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .portal-btn { width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; color: var(--text); }
+    .portal-btn strong { display: block; font-size: 15px; }
+    .portal-btn span { font-size: 12px; color: var(--muted); }
 
-    .field-lbl { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; display: block; }
-    .text-input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; font-size: 15px; color: var(--text); margin-bottom: 14px; outline: none; }
-    .mark-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
-    .pick-btn { padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); font-size: 18px; font-weight: 800; cursor: pointer; color: var(--text); }
-    .pick-btn.selected { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-    .primary-btn { width: 100%; background: var(--accent); color: var(--accent-text); border: none; border-radius: 16px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .input-field { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 12px 14px; border-radius: 14px; font-size: 14px; margin-bottom: 12px; outline: none; }
+    .mark-select-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .mark-opt { padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; font-size: 16px; cursor: pointer; }
+    .mark-opt.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .primary-btn { width: 100%; background: var(--accent); color: var(--accent-text); border: none; padding: 14px; border-radius: 16px; font-size: 15px; font-weight: 700; cursor: pointer; }
 
     .mode-switch { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 4px; margin-bottom: 16px; }
     .mode-btn { flex: 1; border: none; background: none; padding: 10px; border-radius: 20px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
     .mode-btn.active { background: var(--accent); color: var(--accent-text); }
 
-    .palette-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+    .palette-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
     .swatch-tile { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
     .swatch-circle { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; display: grid; grid-template-rows: 1fr 1fr; grid-template-columns: 1fr 1fr; transform: rotate(-15deg); }
     .swatch-top { grid-column: 1 / 3; }
@@ -134,49 +131,49 @@
         <div class="weekday" id="weekday-label">Понедельник</div>
       </div>
       <div class="date-sub" id="date-label">14 декабря 2026</div>
-      <div class="quarter-sub" id="sync-status">II четверть • до конца 15 дней</div>
+      <div class="quarter-sub" id="quarter-label">II четверть • до конца 15 дней</div>
 
       <div class="metrics-grid">
         <div class="metric-box">
-          <div class="metric-val" id="m-lessons">6</div>
+          <div class="metric-val" id="m-lessons">4</div>
           <div class="metric-lbl">уроков</div>
         </div>
         <div class="metric-box">
-          <div class="metric-val" id="m-hw">4</div>
+          <div class="metric-val" id="m-hw">3</div>
           <div class="metric-lbl">дз на завтра</div>
         </div>
         <div class="metric-box">
-          <div class="metric-val" id="m-avg">4.72</div>
+          <div class="metric-val" id="m-avg">4.67</div>
           <div class="metric-lbl">средний балл</div>
         </div>
       </div>
 
       <div class="live-pill">
         <div class="dot"></div>
-        <span class="live-current" id="live-now">Обществознание</span>
+        <span class="live-current" id="live-now">Обществознание каб. 31</span>
         <span>→</span>
-        <span style="color:var(--muted)" id="live-next">Алгебра</span>
+        <span style="color:var(--muted)" id="live-next">Алгебра 09:50</span>
       </div>
     </div>
 
     <div class="sec-head">
-      <div class="sec-title">Уроки на выбранный день</div>
+      <div class="sec-title">Расписание на день</div>
       <button class="pill-btn" onclick="switchView('schedule', document.querySelectorAll('.nav-item')[1])">Вся неделя ›</button>
     </div>
     <div id="home-lessons"></div>
   </div>
 
-  <!-- НЕДЕЛЯ (ТОЛЬКО РАСПИСАНИЕ И ДЗ) -->
+  <!-- УРОКИ -->
   <div id="view-schedule" class="hidden">
     <div class="days-strip" id="days-strip"></div>
     <div id="week-lessons"></div>
   </div>
 
-  <!-- ОЦЕНКИ (ОТДЕЛЬНОЕ ХРАНИЛИЩЕ + РУЧНОЕ ДОБАВЛЕНИЕ) -->
+  <!-- ОЦЕНКИ -->
   <div id="view-grades" class="hidden">
     <div class="sec-head">
       <div class="sec-title">Оценки по предметам</div>
-      <button class="pill-btn accent" onclick="openAddGradeModal('')">+ Добавить</button>
+      <button class="pill-btn" onclick="openAddMarkModal('')">+ Добавить</button>
     </div>
     <div id="grades-container"></div>
   </div>
@@ -192,49 +189,40 @@
 <div class="modal-backdrop" id="portal-modal" onclick="if(event.target===this) closePortalModal()">
   <div class="sheet">
     <div class="sheet-head">
-      <div style="font-size:18px; font-weight:700;">Синхронизация с дневником</div>
+      <div style="font-size:18px; font-weight:700;">Выберите платформу</div>
       <button class="icon-btn" onclick="closePortalModal()">✕</button>
     </div>
-    <div class="portal-card" onclick="launchPortal('https://edu.gounn.ru/journal-app')">
-      <div>
-        <div class="portal-title">Нижегородский АИС (edu.gounn.ru)</div>
-        <div class="portal-sub">В окне будут две кнопки: «Забрать уроки» и «Забрать оценки»</div>
-      </div>
-      <span style="font-size:18px;color:var(--accent)">›</span>
-    </div>
-    <div class="portal-card" onclick="launchPortal('https://myschool.edu.ru')">
-      <div>
-        <div class="portal-title">ФГИС «Моя школа» (myschool.edu.ru)</div>
-        <div class="portal-sub">Для пользователей «Госуслуги Моя школа»</div>
-      </div>
-      <span style="font-size:18px;color:var(--accent)">›</span>
-    </div>
+    <button class="portal-btn" onclick="launchPortal('https://edu.gounn.ru/journal-app')">
+      <div><strong>Нижегородский АИС</strong><span>edu.gounn.ru • ЭлЖур</span></div>
+      <span>›</span>
+    </button>
+    <button class="portal-btn" onclick="launchPortal('https://myschool.edu.ru')">
+      <div><strong>Госуслуги Моя школа</strong><span>myschool.edu.ru • ФГИС</span></div>
+      <span>›</span>
+    </button>
   </div>
 </div>
 
 <!-- ДОБАВЛЕНИЕ ОЦЕНКИ -->
-<div class="modal-backdrop" id="grade-modal" onclick="if(event.target===this) closeGradeModal()">
+<div class="modal-backdrop" id="mark-modal" onclick="if(event.target===this) closeMarkModal()">
   <div class="sheet">
     <div class="sheet-head">
       <div style="font-size:18px; font-weight:700;">Добавить оценку</div>
-      <button class="icon-btn" onclick="closeGradeModal()">✕</button>
+      <button class="icon-btn" onclick="closeMarkModal()">✕</button>
     </div>
-    <label class="field-lbl">Предмет</label>
-    <input class="text-input" id="grade-subject-input" list="subjects-datalist" placeholder="Например: Алгебра" />
+    <input class="input-field" id="mark-subject-input" placeholder="Название предмета (например: Алгебра)" list="subjects-datalist" />
     <datalist id="subjects-datalist"></datalist>
-
-    <label class="field-lbl">Оценка</label>
-    <div class="mark-picker" id="mark-picker">
-      <button class="pick-btn selected" onclick="selectPickMark(5, this)">5</button>
-      <button class="pick-btn" onclick="selectPickMark(4, this)">4</button>
-      <button class="pick-btn" onclick="selectPickMark(3, this)">3</button>
-      <button class="pick-btn" onclick="selectPickMark(2, this)">2</button>
+    <div class="mark-select-row">
+      <button class="mark-opt active" onclick="selectNewMark(5, this)">5</button>
+      <button class="mark-opt" onclick="selectNewMark(4, this)">4</button>
+      <button class="mark-opt" onclick="selectNewMark(3, this)">3</button>
+      <button class="mark-opt" onclick="selectNewMark(2, this)">2</button>
     </div>
-    <button class="primary-btn" onclick="saveManualGrade()">Сохранить оценку</button>
+    <button class="primary-btn" onclick="saveNewMark()">Сохранить оценку</button>
   </div>
 </div>
 
-<!-- НАСТРОЙКИ ВНЕШНЕГО ВИДА -->
+<!-- НАСТРОЙКИ ТЕМЫ -->
 <div class="modal-backdrop" id="settings-modal" onclick="if(event.target===this) closeSettings()">
   <div class="sheet">
     <div class="sheet-head">
@@ -261,7 +249,7 @@
     { id: "indigo", top: "#3F3578", bl: "#C9BFFF", br: "#C4C1D4", accentLight: "#4F46E5", accentDark: "#C9BFFF", bgLight: "#F3F2FA", bgDark: "#15141D" }
   ];
 
-  let currentMode = localStorage.getItem("diary_mode") || "light";
+  let currentMode = localStorage.getItem("diary_mode") || "dark";
   let currentPalette = localStorage.getItem("diary_palette") || "terracotta";
 
   function applyTheme() {
@@ -302,30 +290,29 @@
 
   function setThemeMode(mode) { currentMode = mode; localStorage.setItem("diary_mode", mode); applyTheme(); }
 
-  const defaultSchedule = {
+  const defaultLessons = {
     "Пн": [
-      { n: 2, s: "08:50", e: "09:30", name: "Обществознание", hw: "§8 - читать", mark: "4" },
-      { n: 3, s: "09:50", e: "10:30", name: "Алгебра", hw: "билет 13 №9", mark: "3" },
-      { n: 4, s: "10:50", e: "11:30", name: "Русский язык", hw: "§12, Упр. 153.", mark: "" }
+      { n: 1, s: "08:50", e: "09:30", name: "Обществознание", hw: "Есть ДЗ", room: "31" },
+      { n: 2, s: "09:50", e: "10:30", name: "Алгебра", hw: "Есть ДЗ", room: "51" },
+      { n: 3, s: "10:50", e: "11:30", name: "Русский язык", hw: "Есть ДЗ", room: "21" }
     ],
-    "Вт": [{ n: 1, s: "08:00", e: "08:40", name: "Геометрия", hw: "Теорема Пифагора", mark: "" }],
-    "Ср": [{ n: 1, s: "08:00", e: "08:40", name: "Физика", hw: "§ 24, вопросы", mark: "" }],
-    "Чт": [{ n: 1, s: "08:00", e: "08:40", name: "История", hw: "§ 15, конспект", mark: "" }],
-    "Пт": [{ n: 1, s: "08:00", e: "08:40", name: "Информатика", hw: "Повторить циклы", mark: "" }],
+    "Вт": [{ n: 1, s: "08:50", e: "09:30", name: "Геометрия", hw: "Повторить теоремы", room: "51" }],
+    "Ср": [{ n: 1, s: "08:50", e: "09:30", name: "Физика", hw: "§ 24", room: "42" }],
+    "Чт": [{ n: 1, s: "08:50", e: "09:30", name: "История", hw: "§ 15", room: "31" }],
+    "Пт": [{ n: 1, s: "08:50", e: "09:30", name: "Информатика", hw: "Практикум", room: "18" }],
     "Сб": []
   };
 
   const defaultGrades = {
     "Обществознание": [4, 5],
-    "Алгебра": [3, 4, 5],
-    "Русский язык": [4, 4, 5],
-    "Информатика": [5, 5]
+    "Алгебра": [5, 4, 5],
+    "Русский язык": [4, 5]
   };
 
-  let scheduleData = JSON.parse(localStorage.getItem("sfera_schedule_v2") || "null") || defaultSchedule;
-  let gradesData = JSON.parse(localStorage.getItem("sfera_grades_v2") || "null") || defaultGrades;
+  let lessonsData = JSON.parse(localStorage.getItem("sfera_lessons_v3") || "null") || defaultLessons;
+  let gradesData = JSON.parse(localStorage.getItem("sfera_grades_v3") || "null") || defaultGrades;
   let selectedDay = "Пн";
-  let pickedMark = 5;
+  let pendingMark = 5;
 
   function openPortalModal() { document.getElementById("portal-modal").classList.add("show"); }
   function closePortalModal() { document.getElementById("portal-modal").classList.remove("show"); }
@@ -339,76 +326,56 @@
     }
   }
 
-  // Раздельный приём: только расписание ИЛИ только оценки
-  window.receiveAisPayload = function(jsonString) {
+  window.receiveLessonsData = function(jsonStr) {
     try {
-      const payload = JSON.parse(jsonString);
-      if (payload.type === "schedule" && payload.days) {
-        scheduleData = payload.days;
-        localStorage.setItem("sfera_schedule_v2", JSON.stringify(scheduleData));
-        // Дополнительно подтягиваем оценки из дневника, если их ещё не было по предмету
-        Object.keys(scheduleData).forEach(d => {
-          (scheduleData[d] || []).forEach(l => {
-            if (!gradesData[l.name]) gradesData[l.name] = [];
-            const num = parseInt(l.mark);
-            if (num >= 2 && num <= 5 && gradesData[l.name].length === 0) {
-              gradesData[l.name].push(num);
-            }
-          });
-        });
-        localStorage.setItem("sfera_grades_v2", JSON.stringify(gradesData));
-        document.getElementById("sync-status").textContent = "Уроки обновлены ✓";
-      } else if (payload.type === "grades" && payload.grades) {
-        Object.keys(payload.grades).forEach(sub => {
-          if (payload.grades[sub] && payload.grades[sub].length > 0) {
-            gradesData[sub] = payload.grades[sub];
+      const parsed = JSON.parse(jsonStr);
+      if (parsed && Object.keys(parsed).length > 0) {
+        Object.keys(parsed).forEach(day => {
+          if (parsed[day] && parsed[day].length > 0) {
+            lessonsData[day] = parsed[day];
+            selectedDay = day;
           }
         });
-        localStorage.setItem("sfera_grades_v2", JSON.stringify(gradesData));
-        document.getElementById("sync-status").textContent = "Оценки обновлены ✓";
+        localStorage.setItem("sfera_lessons_v3", JSON.stringify(lessonsData));
+        renderApp();
+        syncNativeWidget();
       }
-      renderApp();
-    } catch (e) {
-      console.error(e);
-    }
+    } catch (e) {}
   };
 
-  function openAddGradeModal(subject) {
-    document.getElementById("grade-subject-input").value = subject || "";
-    const dl = document.getElementById("subjects-datalist");
-    dl.innerHTML = Object.keys(gradesData).map(s => `<option value="${s}">`).join("");
-    document.getElementById("grade-modal").classList.add("show");
-  }
-  function closeGradeModal() { document.getElementById("grade-modal").classList.remove("show"); }
+  window.receiveGradesData = function(jsonStr) {
+    try {
+      const parsed = JSON.parse(jsonStr);
+      if (parsed && Object.keys(parsed).length > 0) {
+        Object.keys(parsed).forEach(sub => {
+          if (parsed[sub] && parsed[sub].length > 0) {
+            gradesData[sub] = parsed[sub];
+          }
+        });
+        localStorage.setItem("sfera_grades_v3", JSON.stringify(gradesData));
+        renderApp();
+        syncNativeWidget();
+      }
+    } catch (e) {}
+  };
 
-  function selectPickMark(m, btn) {
-    pickedMark = m;
-    document.querySelectorAll(".pick-btn").forEach(b => b.classList.remove("selected"));
-    btn.classList.add("selected");
-  }
-
-  function saveManualGrade() {
-    const sub = document.getElementById("grade-subject-input").value.trim();
-    if (!sub) return;
-    if (!gradesData[sub]) gradesData[sub] = [];
-    gradesData[sub].push(pickedMark);
-    localStorage.setItem("sfera_grades_v2", JSON.stringify(gradesData));
-    closeGradeModal();
-    renderApp();
-  }
-
-  function deleteGrade(sub, idx) {
-    if (gradesData[sub]) {
-      gradesData[sub].splice(idx, 1);
-      if (gradesData[sub].length === 0) delete gradesData[sub];
-      localStorage.setItem("sfera_grades_v2", JSON.stringify(gradesData));
-      renderApp();
-    }
+  function syncNativeWidget() {
+    if (!window.AndroidAisBridge || !window.AndroidAisBridge.updateWidget) return;
+    const list = lessonsData[selectedDay] || [];
+    const hwCount = list.filter(x => x.hw && x.hw !== "Без задания").length;
+    const cur = list[0] ? (list[0].name.toLowerCase() + (list[0].room ? " каб " + list[0].room : "")) : "уроков нет";
+    const nxt = list[1] ? (list[1].name.toLowerCase() + (list[1].s ? " " + list[1].s : "")) : "конец дня";
+    const qText = document.getElementById("quarter-label").textContent;
+    window.AndroidAisBridge.updateWidget(
+      qText,
+      list.length + " уроков",
+      hwCount + " дз на завтра",
+      list.length + " урока осталось",
+      cur + " —> " + nxt
+    );
   }
 
   function createLessonHTML(item) {
-    const m = String(item.mark || "").trim();
-    const markClass = m.startsWith("5") ? "m5" : m.startsWith("4") ? "m4" : m.startsWith("3") ? "m3" : "m2";
     return `
       <div class="lesson-card">
         <div class="lesson-top">
@@ -418,81 +385,84 @@
             <div class="lesson-name">${item.name}</div>
             <div class="lesson-hw-preview">${item.hw || "Без задания"}</div>
           </div>
-          ${m ? `<div class="mark-chip ${markClass}">${m}</div>` : ""}
+          ${item.room ? `<div class="room-badge">каб. ${item.room}</div>` : ""}
         </div>
       </div>
     `;
   }
 
   function renderApp() {
-    const days = Object.keys(scheduleData);
-    if (!scheduleData[selectedDay]) selectedDay = days[0] || "Пн";
+    const days = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+    const list = lessonsData[selectedDay] || [];
+    document.getElementById("home-lessons").innerHTML = list.length ? list.map(createLessonHTML).join("") : '<div class="grade-hint">На этот день уроков нет</div>';
+    document.getElementById("m-lessons").textContent = list.length;
+    const hwCnt = list.filter(x => x.hw && x.hw !== "Без задания").length;
+    document.getElementById("m-hw").textContent = hwCnt;
 
-    const todayList = scheduleData[selectedDay] || [];
-    document.getElementById("home-lessons").innerHTML = todayList.length
-      ? todayList.map(createLessonHTML).join("")
-      : '<div style="text-align:center;color:var(--muted);padding:20px;">На этот день уроков нет</div>';
-
-    document.getElementById("m-lessons").textContent = todayList.length;
-    const hwCount = todayList.filter(x => x.hw && !x.hw.toLowerCase().includes("без")).length;
-    document.getElementById("m-hw").textContent = hwCount;
-
-    const firstSub = todayList[0] ? todayList[0].name : "Нет уроков";
-    const nextSub = todayList[1] ? `${todayList[1].name} ${todayList[1].s || ""}` : "Конец дня";
-    document.getElementById("live-now").textContent = firstSub;
-    document.getElementById("live-next").textContent = nextSub;
+    if (list[0]) {
+      document.getElementById("live-now").textContent = list[0].name + (list[0].room ? " каб. " + list[0].room : "");
+    }
+    if (list[1]) {
+      document.getElementById("live-next").textContent = list[1].name + (list[1].s ? " " + list[1].s : "");
+    }
 
     document.getElementById("days-strip").innerHTML = days.map(d =>
       `<div class="day-tab ${d === selectedDay ? 'active' : ''}" onclick="selectedDay='${d}';renderApp()">${d}</div>`
     ).join("");
-    document.getElementById("week-lessons").innerHTML = todayList.length
-      ? todayList.map(createLessonHTML).join("")
-      : '<div style="text-align:center;color:var(--muted);padding:20px;">Уроков нет</div>';
+    document.getElementById("week-lessons").innerHTML = list.length ? list.map(createLessonHTML).join("") : '<div class="grade-hint">Уроков на этот день не загружено</div>';
 
-    // Вкладка Оценки (отдельное хранилище)
     let totalSum = 0, totalCnt = 0;
-    const subjects = Object.keys(gradesData);
-    document.getElementById("grades-container").innerHTML = subjects.map(sub => {
-      const list = gradesData[sub] || [];
-      list.forEach(n => { totalSum += n; totalCnt++; });
-      const avgNum = list.length ? (list.reduce((a, b) => a + b, 0) / list.length) : 0;
-      const avgStr = list.length ? avgNum.toFixed(2) : "—";
+    const subs = Object.keys(gradesData);
+    document.getElementById("subjects-datalist").innerHTML = subs.map(s => `<option value="${s}">`).join("");
 
-      let hint = "Отличный результат!";
-      if (list.length > 0 && avgNum < 4.5) {
-        let need5 = 0, s = list.reduce((a, b) => a + b, 0), c = list.length;
-        while ((s + need5 * 5) / (c + need5) < 4.5 && need5 < 30) need5++;
-        hint = `До пятёрки (4.50) нужно пятёрок подряд: ${need5}`;
-      } else if (list.length > 0 && avgNum < 3.5) {
-        hint = "Нужно подтянуть оценки до четвёрки (3.50)";
-      }
+    document.getElementById("grades-container").innerHTML = subs.map(sub => {
+      const marks = gradesData[sub] || [];
+      marks.forEach(m => { totalSum += m; totalCnt++; });
+      const sum = marks.reduce((a, b) => a + b, 0);
+      const avg = marks.length ? (sum / marks.length).toFixed(2) : "—";
+      let need = 0;
+      while (marks.length > 0 && ((sum + need * 5) / (marks.length + need)) < 4.5 && need < 25) need++;
 
       return `
         <div class="grade-card">
-          <div class="grade-head">
-            <strong>${sub}</strong>
-            <span class="grade-avg">${avgStr}</span>
-          </div>
+          <div class="grade-head"><strong>${sub}</strong><span class="grade-avg">${avg}</span></div>
           <div class="grades-list">
-            ${list.map((m, idx) => `<div class="mark-chip m${m}" title="Нажми чтобы удалить" onclick="deleteGrade('${sub.replace(/'/g, "\'")}', ${idx})">${m}</div>`).join("")}
-            <button class="add-mini" onclick="openAddGradeModal('${sub.replace(/'/g, "\'")}')">+</button>
+            ${marks.map((m, idx) => `<button class="mark-chip m${m}" onclick="removeMark('${sub.replace(/'/g, "\'")}', ${idx})">${m}</button>`).join("")}
+            <button class="mark-chip m-add" onclick="openAddMarkModal('${sub.replace(/'/g, "\'")}')">+</button>
           </div>
-          <div class="grade-hint">${hint}</div>
+          ${marks.length ? `<div class="grade-hint">${need === 0 ? "Отличный результат! Уже выходит 5" : "До пятёрки (4.50) нужно пятёрок подряд: " + need}</div>` : ""}
         </div>
       `;
     }).join("");
 
-    const totalAvgStr = totalCnt > 0 ? (totalSum / totalCnt).toFixed(2) : "—";
-    document.getElementById("m-avg").textContent = totalAvgStr;
+    document.getElementById("m-avg").textContent = totalCnt ? (totalSum / totalCnt).toFixed(2) : "—";
+  }
 
-    if (window.AndroidAisBridge && window.AndroidAisBridge.updateWidget) {
-      window.AndroidAisBridge.updateWidget(
-        String(todayList.length),
-        String(hwCount),
-        String(todayList.length),
-        firstSub + " —> " + nextSub
-      );
-    }
+  function openAddMarkModal(sub) {
+    document.getElementById("mark-subject-input").value = sub || "";
+    document.getElementById("mark-modal").classList.add("show");
+  }
+  function closeMarkModal() { document.getElementById("mark-modal").classList.remove("show"); }
+  function selectNewMark(val, btn) {
+    pendingMark = val;
+    document.querySelectorAll(".mark-opt").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+  function saveNewMark() {
+    const sub = document.getElementById("mark-subject-input").value.trim();
+    if (!sub) return;
+    if (!gradesData[sub]) gradesData[sub] = [];
+    gradesData[sub].push(pendingMark);
+    localStorage.setItem("sfera_grades_v3", JSON.stringify(gradesData));
+    closeMarkModal();
+    renderApp();
+  }
+  function removeMark(sub, idx) {
+    if (!gradesData[sub]) return;
+    gradesData[sub].splice(idx, 1);
+    if (gradesData[sub].length === 0) delete gradesData[sub];
+    localStorage.setItem("sfera_grades_v3", JSON.stringify(gradesData));
+    renderApp();
   }
 
   function switchView(view, btn) {
@@ -506,16 +476,21 @@
 
   function updateClock() {
     const now = new Date();
-    document.getElementById("clock").textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-    const wd = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+    const daysFull = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
     const months = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
-    document.getElementById("weekday-label").textContent = wd[now.getDay()];
+    document.getElementById("clock").textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    document.getElementById("weekday-label").textContent = daysFull[now.getDay()];
     document.getElementById("date-label").textContent = now.getDate() + " " + months[now.getMonth()] + " " + now.getFullYear();
+    const endQ = new Date(now.getFullYear(), 11, 29);
+    const diff = Math.max(0, Math.ceil((endQ - now) / (1000 * 60 * 60 * 24)));
+    document.getElementById("quarter-label").textContent = "II четверть • до конца " + diff + " дней";
   }
-  setInterval(updateClock, 1000);
+
+  setInterval(updateClock, 10000);
   updateClock();
   applyTheme();
   renderApp();
+  setTimeout(syncNativeWidget, 500);
 </script>
 </body>
 </html>
