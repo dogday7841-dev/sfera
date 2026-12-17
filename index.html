@@ -3,18 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Сфера — Личный дневник</title>
+  <title>Сфера — Дневник</title>
   <style>
     :root {
       --bg: #F6F3EE;
-      --surface: #FFFFFF;
-      --surface-2: #EFECE6;
+      --surface: rgba(255, 255, 255, 0.85);
+      --surface-solid: #FFFFFF;
+      --surface-2: rgba(239, 236, 230, 0.85);
       --text: #1F1D1A;
       --muted: #78736C;
       --accent: #D97757;
       --accent-soft: rgba(217, 119, 87, 0.14);
       --accent-text: #FFFFFF;
       --border: rgba(31, 29, 26, 0.08);
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.65);
+      --pill-bg: #FFFFFF;
+      --pill-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
       --green: #16A34A;
       --blue: #2563EB;
       --amber: #D97706;
@@ -22,96 +27,109 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; padding-bottom: 94px; transition: background 0.25s, color 0.25s; }
+    body { background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; padding-bottom: 106px; transition: background 0.25s, color 0.25s; }
     .app { width: 100%; max-width: 440px; padding: 16px; }
 
     .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
     .brand-icon { width: 34px; height: 34px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 18px; }
     .top-actions { display: flex; gap: 8px; }
-    .icon-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; }
-    .sync-pill { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 20px; padding: 0 14px; height: 38px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; }
+    .sync-pill { background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border); color: var(--text); border-radius: 20px; padding: 0 14px; height: 38px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
 
-    .hero-card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
+    .hero-card { background: var(--surface); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 26px; padding: 20px; margin-bottom: 18px; box-shadow: 0 6px 24px rgba(0,0,0,0.04); }
     .time-row { display: flex; align-items: baseline; gap: 10px; }
-    .big-time { font-size: 40px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+    .big-time { font-size: 38px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
     .weekday { font-size: 16px; color: var(--muted); font-weight: 500; }
     .date-sub { font-size: 15px; font-weight: 600; margin-top: 6px; }
     .quarter-sub { font-size: 13px; color: var(--muted); margin-top: 2px; margin-bottom: 16px; }
 
     .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-    .metric-box { background: var(--surface-2); border-radius: 16px; padding: 12px; }
-    .metric-val { font-size: 20px; font-weight: 700; color: var(--accent); line-height: 1.1; }
-    .metric-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .metric-box { background: var(--surface-2); border-radius: 18px; padding: 12px; }
+    .metric-val { font-size: 21px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+    .metric-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.25; }
 
-    .live-pill { background: var(--surface-2); border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; overflow: hidden; }
+    .live-pill { background: var(--surface-2); border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; overflow: hidden; white-space: nowrap; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
-    .live-current { color: var(--accent); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .live-current { color: var(--accent); font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+    .live-next { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
 
     .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .sec-title { font-size: 17px; font-weight: 700; }
     .pill-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
-    .lesson-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; }
-    .lesson-top { display: flex; align-items: flex-start; gap: 12px; }
-    .lesson-num { font-size: 13px; font-weight: 700; color: var(--muted); width: 16px; padding-top: 2px; }
-    .lesson-times { font-size: 12px; line-height: 1.3; width: 44px; flex-shrink: 0; padding-top: 1px; }
+    .lesson-card { background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 20px; padding: 14px 16px; margin-bottom: 10px; }
+    .lesson-top { display: flex; align-items: center; gap: 12px; }
+    .lesson-num { font-size: 13px; font-weight: 700; color: var(--muted); width: 16px; flex-shrink: 0; }
+    .lesson-times { font-size: 12px; line-height: 1.3; width: 44px; flex-shrink: 0; }
     .lesson-times strong { display: block; font-weight: 700; }
     .lesson-times span { color: var(--muted); font-size: 11px; }
     .lesson-main { flex: 1; min-width: 0; }
-    .lesson-name { font-size: 15px; font-weight: 600; line-height: 1.25; }
-    .lesson-hw { font-size: 13px; color: var(--muted); margin-top: 5px; line-height: 1.35; word-break: break-word; }
-    .lesson-hw.has-hw { color: var(--text); opacity: 0.85; }
-    .lesson-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
-    .cab-badge { background: var(--surface-2); color: var(--muted); font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 8px; }
+    .lesson-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .lesson-name { font-size: 15px; font-weight: 700; }
+    .cab-badge { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); }
+    .lesson-hw-preview { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.35; word-break: break-word; }
 
-    .mark-chip { min-width: 30px; height: 30px; padding: 0 7px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; cursor: pointer; }
-    .m5 { background: rgba(22, 163, 74, 0.14); color: var(--green); }
-    .m4 { background: rgba(37, 99, 235, 0.14); color: var(--blue); }
-    .m3 { background: rgba(217, 119, 6, 0.14); color: var(--amber); }
-    .m2 { background: rgba(220, 38, 38, 0.14); color: var(--red); }
+    .mark-chip { min-width: 30px; height: 30px; padding: 0 7px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .m5 { background: rgba(22, 163, 74, 0.16); color: var(--green); }
+    .m4 { background: rgba(37, 99, 235, 0.16); color: var(--blue); }
+    .m3 { background: rgba(217, 119, 6, 0.16); color: var(--amber); }
+    .m2 { background: rgba(220, 38, 38, 0.16); color: var(--red); }
 
     .days-strip { display: flex; gap: 6px; margin-bottom: 14px; }
     .day-tab { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 4px; text-align: center; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); }
     .day-tab.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 
-    .grade-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 10px; }
-    .grade-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
-    .grade-avg { padding: 4px 10px; border-radius: 10px; font-weight: 700; font-size: 14px; background: var(--accent-soft); color: var(--accent); flex-shrink: 0; }
+    .grade-card { background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 20px; padding: 16px; margin-bottom: 10px; }
+    .grade-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .grade-avg { padding: 4px 10px; border-radius: 10px; font-weight: 700; font-size: 14px; background: var(--accent-soft); color: var(--accent); }
     .grades-list { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
-    .add-mark-mini { width: 30px; height: 30px; border-radius: 10px; border: 1px dashed var(--border); background: var(--surface-2); color: var(--muted); font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .add-mini-btn { width: 30px; height: 30px; border-radius: 10px; border: 1px dashed var(--border); background: var(--surface-2); color: var(--muted); font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .grade-hint { font-size: 12px; color: var(--muted); background: var(--surface-2); padding: 8px 12px; border-radius: 12px; }
 
-    .empty-box { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px 18px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.5; }
-    .primary-btn { background: var(--accent); color: var(--accent-text); border: none; border-radius: 16px; padding: 12px 18px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 12px; width: 100%; }
+    .empty-state { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 28px 20px; text-align: center; }
+    .empty-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .empty-sub { font-size: 13px; color: var(--muted); line-height: 1.45; margin-bottom: 16px; }
+    .primary-btn { background: var(--accent); color: var(--accent-text); border: none; border-radius: 16px; padding: 12px 18px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
+    /* LIQUID GLASS NAVIGATION (Wellness / Glassy Pill Style) */
+    .dock-wrap { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 28px); max-width: 412px; display: flex; align-items: center; gap: 10px; z-index: 60; }
+    .glass-dock { flex: 1; background: var(--glass-bg); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); border: 1px solid var(--glass-border); border-radius: 999px; padding: 6px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12); }
+    .dock-tab { border: none; background: transparent; color: var(--muted); height: 44px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+    .dock-tab svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .dock-tab .tab-lbl { display: none; }
+    .dock-tab.active { background: var(--pill-bg); color: var(--text); box-shadow: var(--pill-shadow); padding: 0 18px; }
+    .dock-tab.active svg { color: var(--accent); }
+    .dock-tab.active .tab-lbl { display: inline; }
+
+    .fab-plus { width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--accent-text); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18); transition: transform 0.18s; }
+    .fab-plus:active { transform: scale(0.93); }
+    .fab-plus svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.52); backdrop-filter: blur(6px); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
     .modal-backdrop.show { display: flex; }
     .sheet { width: 100%; max-width: 440px; background: var(--bg); border-radius: 28px 28px 0 0; padding: 20px; max-height: 88vh; overflow-y: auto; }
     .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 
-    .portal-btn { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; text-align: left; margin-bottom: 10px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; color: var(--text); }
+    .portal-btn { width: 100%; background: var(--surface-solid); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left; color: var(--text); }
     .portal-btn strong { display: block; font-size: 15px; }
     .portal-btn span { font-size: 12px; color: var(--muted); }
 
-    .input-field { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; font-size: 14px; color: var(--text); margin-bottom: 12px; }
-    .mark-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-    .pick-btn { padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); font-size: 16px; font-weight: 700; cursor: pointer; color: var(--text); }
-    .pick-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .field-input { width: 100%; background: var(--surface-solid); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; font-size: 15px; color: var(--text); margin-bottom: 12px; outline: none; }
+    .mark-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+    .pick-btn { border: 1px solid var(--border); background: var(--surface-solid); color: var(--text); border-radius: 14px; padding: 12px; font-size: 18px; font-weight: 800; cursor: pointer; }
+    .pick-btn.selected { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 
-    .mode-switch { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 4px; margin-bottom: 16px; }
+    .mode-switch { display: flex; background: var(--surface-solid); border: 1px solid var(--border); border-radius: 24px; padding: 4px; margin-bottom: 16px; }
     .mode-btn { flex: 1; border: none; background: none; padding: 10px; border-radius: 20px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
     .mode-btn.active { background: var(--accent); color: var(--accent-text); }
 
-    .palette-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
-    .swatch-tile { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
-    .swatch-circle { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; display: grid; grid-template-rows: 1fr 1fr; grid-template-columns: 1fr 1fr; transform: rotate(-15deg); }
+    .palette-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+    .swatch-tile { background: var(--surface-solid); border: 1px solid var(--border); border-radius: 18px; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+    .swatch-circle { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; display: grid; grid-template-rows: 1fr 1fr; grid-template-columns: 1fr 1fr; transform: rotate(-15deg); }
     .swatch-top { grid-column: 1 / 3; }
     .swatch-check { position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
 
-    .bottom-nav { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 408px; background: var(--surface); border: 1px solid var(--border); border-radius: 26px; padding: 8px; display: flex; justify-content: space-around; box-shadow: 0 8px 25px rgba(0,0,0,0.08); z-index: 50; }
-    .nav-item { border: none; background: none; color: var(--muted); padding: 8px 16px; border-radius: 18px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-    .nav-item.active { background: var(--accent-soft); color: var(--accent); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -125,7 +143,7 @@
     </div>
     <div class="top-actions">
       <button class="sync-pill" onclick="openPortalModal()">↻ Дневник</button>
-      <button class="icon-btn" onclick="openSettings()" title="Внешний вид">🎨</button>
+      <button class="icon-btn" onclick="openSettings()" title="Оформление">🎨</button>
     </div>
   </div>
 
@@ -133,7 +151,7 @@
   <div id="view-home">
     <div class="hero-card">
       <div class="time-row">
-        <div class="big-time" id="clock">19:30</div>
+        <div class="big-time" id="clock">20:30</div>
         <div class="weekday" id="weekday-label">Четверг</div>
       </div>
       <div class="date-sub" id="date-label">17 декабря 2026</div>
@@ -156,20 +174,20 @@
 
       <div class="live-pill">
         <div class="dot"></div>
-        <span class="live-current" id="live-now">Нажмите «↻ Дневник»</span>
-        <span id="live-arrow" class="hidden">→</span>
-        <span style="color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="live-next"></span>
+        <span class="live-current" id="live-now">Синхронизируй дневник</span>
+        <span>→</span>
+        <span class="live-next" id="live-next">нажми «↻ Дневник»</span>
       </div>
     </div>
 
     <div class="sec-head">
-      <div class="sec-title" id="home-sec-title">Расписание на день</div>
-      <button class="pill-btn" onclick="switchView('schedule', document.querySelectorAll('.nav-item')[1])">Вся неделя ›</button>
+      <div class="sec-title" id="home-schedule-title">Расписание</div>
+      <button class="pill-btn" onclick="switchView('schedule', document.querySelectorAll('.dock-tab')[1])">Вся неделя ›</button>
     </div>
     <div id="home-lessons"></div>
   </div>
 
-  <!-- НЕДЕЛЯ / УРОКИ -->
+  <!-- УРОКИ (НЕДЕЛЯ) -->
   <div id="view-schedule" class="hidden">
     <div class="days-strip" id="days-strip"></div>
     <div id="week-lessons"></div>
@@ -185,54 +203,75 @@
   </div>
 </div>
 
-<div class="bottom-nav">
-  <button class="nav-item active" onclick="switchView('home', this)"><span>⊞</span>Обзор</button>
-  <button class="nav-item" onclick="switchView('schedule', this)"><span>📅</span>Уроки</button>
-  <button class="nav-item" onclick="switchView('grades', this)"><span>★</span>Оценки</button>
+<!-- LIQUID GLASS BOTTOM NAVIGATION -->
+<div class="dock-wrap">
+  <div class="glass-dock">
+    <button class="dock-tab active" onclick="switchView('home', this)">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a1 1 0 001 1h12a1 1 0 001-1V9.5"/></svg>
+      <span class="tab-lbl">Обзор</span>
+    </button>
+    <button class="dock-tab" onclick="switchView('schedule', this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="tab-lbl">Уроки</span>
+    </button>
+    <button class="dock-tab" onclick="switchView('grades', this)">
+      <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span class="tab-lbl">Оценки</span>
+    </button>
+  </div>
+  <button class="fab-plus" onclick="openQuickAction()" title="Добавить оценку или ДЗ">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
 </div>
 
-<!-- ВЫБОР ПОРТАЛА -->
+<!-- МОДАЛКА ВЫБОРА ПОРТАЛА -->
 <div class="modal-backdrop" id="portal-modal" onclick="if(event.target===this) closePortalModal()">
   <div class="sheet">
     <div class="sheet-head">
       <div style="font-size:18px; font-weight:700;">Синхронизация дневника</div>
       <button class="icon-btn" onclick="closePortalModal()">✕</button>
     </div>
-    <button class="portal-btn" onclick="startSync('https://edu.gounn.ru/journal-app')">
-      <div><strong>Нижегородский АИС (edu.gounn.ru)</strong><span>Встроенный вход + автосбор расписания, ДЗ и оценок</span></div>
+    <button class="portal-btn" onclick="launchPortal('https://edu.gounn.ru/journal-app')">
+      <div>
+        <strong>Нижегородский АИС (edu.gounn.ru)</strong>
+        <span>Расписание, домашние задания и отметки</span>
+      </div>
       <span>›</span>
     </button>
-    <button class="portal-btn" onclick="startSync('https://myschool.edu.ru')">
-      <div><strong>ФГИС «Моя школа» (myschool.edu.ru)</strong><span>Для регионов на федеральной платформе Госуслуг</span></div>
+    <button class="portal-btn" onclick="launchPortal('https://myschool.edu.ru')">
+      <div>
+        <strong>ФГИС «Моя школа» (myschool.edu.ru)</strong>
+        <span>Для пользователей «Госуслуги Моя школа»</span>
+      </div>
       <span>›</span>
     </button>
   </div>
 </div>
 
-<!-- ДОБАВЛЕНИЕ ОЦЕНКИ -->
+<!-- МОДАЛКА ДОБАВЛЕНИЯ ОЦЕНКИ -->
 <div class="modal-backdrop" id="grade-modal" onclick="if(event.target===this) closeGradeModal()">
   <div class="sheet">
     <div class="sheet-head">
       <div style="font-size:18px; font-weight:700;">Добавить оценку</div>
       <button class="icon-btn" onclick="closeGradeModal()">✕</button>
     </div>
-    <input class="input-field" id="grade-subject-input" list="subjects-datalist" placeholder="Название предмета (например, Алгебра)" />
+    <input type="text" class="field-input" id="grade-subject-input" list="subjects-datalist" placeholder="Название предмета (например: Алгебра)" />
     <datalist id="subjects-datalist"></datalist>
     <div class="mark-picker">
-      <button class="pick-btn active" onclick="selectPickMark(5, this)">5</button>
-      <button class="pick-btn" onclick="selectPickMark(4, this)">4</button>
-      <button class="pick-btn" onclick="selectPickMark(3, this)">3</button>
-      <button class="pick-btn" onclick="selectPickMark(2, this)">2</button>
+      <button class="pick-btn selected" onclick="selectMarkPick(5, this)">5</button>
+      <button class="pick-btn" onclick="selectMarkPick(4, this)">4</button>
+      <button class="pick-btn" onclick="selectMarkPick(3, this)">3</button>
+      <button class="pick-btn" onclick="selectMarkPick(2, this)">2</button>
     </div>
-    <button class="primary-btn" onclick="saveManualGrade()">Сохранить оценку</button>
+    <button class="primary-btn" onclick="saveNewGrade()">Сохранить оценку</button>
   </div>
 </div>
 
-<!-- НАСТРОЙКИ ТЕМЫ -->
+<!-- МОДАЛКА НАСТРОЕК ТЕМЫ -->
 <div class="modal-backdrop" id="settings-modal" onclick="if(event.target===this) closeSettings()">
   <div class="sheet">
     <div class="sheet-head">
-      <div style="font-size:18px; font-weight:700;">Внешний вид (Material You)</div>
+      <div style="font-size:18px; font-weight:700;">Оформление (Material You)</div>
       <button class="icon-btn" onclick="closeSettings()">✕</button>
     </div>
     <div class="mode-switch">
@@ -244,15 +283,22 @@
 </div>
 
 <script>
+  // Очистка ошибочной базы v1 (где был мусор вроде 3/3)
+  if (!localStorage.getItem("sfera_clean_v2")) {
+    localStorage.removeItem("sfera_grades_v1");
+    localStorage.removeItem("sfera_real_diary");
+    localStorage.setItem("sfera_clean_v2", "1");
+  }
+
   const palettes = [
-    { id: "terracotta", top: "#8C3B24", bl: "#F2B8A2", br: "#D7C2BA", accentLight: "#D97757", accentDark: "#F2B8A2", bgLight: "#F6F3EE", bgDark: "#1A1614" },
-    { id: "blue", top: "#15468F", bl: "#A8C7FA", br: "#B8C4D4", accentLight: "#2563EB", accentDark: "#A8C7FA", bgLight: "#F3F6FA", bgDark: "#13171D" },
-    { id: "teal", top: "#005048", bl: "#76D7C4", br: "#B2CCC6", accentLight: "#0D9488", accentDark: "#76D7C4", bgLight: "#F1F7F6", bgDark: "#121918" },
-    { id: "green", top: "#275325", bl: "#9CD696", br: "#B8C8B4", accentLight: "#2E6F40", accentDark: "#9CD696", bgLight: "#F2F6F1", bgDark: "#141914" },
-    { id: "olive", top: "#535012", bl: "#D5D07E", br: "#C8C6AE", accentLight: "#7A741C", accentDark: "#D5D07E", bgLight: "#F7F6EE", bgDark: "#181812" },
-    { id: "rose", top: "#782442", bl: "#F6B2C8", br: "#D4BCC3", accentLight: "#BE185D", accentDark: "#F6B2C8", bgLight: "#F9F2F5", bgDark: "#1C1417" },
-    { id: "plum", top: "#5E2A6B", bl: "#E5B4F3", br: "#CDBEC9", accentLight: "#7E22CE", accentDark: "#E5B4F3", bgLight: "#F7F2F9", bgDark: "#19141C" },
-    { id: "indigo", top: "#3F3578", bl: "#C9BFFF", br: "#C4C1D4", accentLight: "#4F46E5", accentDark: "#C9BFFF", bgLight: "#F3F2FA", bgDark: "#15141D" }
+    { id: "terracotta", top: "#8C3B24", bl: "#F2B8A2", br: "#D7C2BA", accentLight: "#D97757", accentDark: "#F2B8A2", bgLight: "#F6F3EE", bgDark: "#161412" },
+    { id: "blue", top: "#15468F", bl: "#A8C7FA", br: "#B8C4D4", accentLight: "#2563EB", accentDark: "#A8C7FA", bgLight: "#F3F6FA", bgDark: "#12151B" },
+    { id: "teal", top: "#005048", bl: "#76D7C4", br: "#B2CCC6", accentLight: "#0D9488", accentDark: "#76D7C4", bgLight: "#F1F7F6", bgDark: "#111716" },
+    { id: "green", top: "#275325", bl: "#9CD696", br: "#B8C8B4", accentLight: "#2E6F40", accentDark: "#9CD696", bgLight: "#F2F6F1", bgDark: "#131713" },
+    { id: "olive", top: "#535012", bl: "#D5D07E", br: "#C8C6AE", accentLight: "#7A741C", accentDark: "#D5D07E", bgLight: "#F7F6EE", bgDark: "#161611" },
+    { id: "rose", top: "#782442", bl: "#F6B2C8", br: "#D4BCC3", accentLight: "#BE185D", accentDark: "#F6B2C8", bgLight: "#F9F2F5", bgDark: "#191315" },
+    { id: "plum", top: "#5E2A6B", bl: "#E5B4F3", br: "#CDBEC9", accentLight: "#7E22CE", accentDark: "#E5B4F3", bgLight: "#F7F2F9", bgDark: "#17131A" },
+    { id: "indigo", top: "#3F3578", bl: "#C9BFFF", br: "#C4C1D4", accentLight: "#4F46E5", accentDark: "#C9BFFF", bgLight: "#F3F2FA", bgDark: "#14131B" }
   ];
 
   let currentMode = localStorage.getItem("diary_mode") || "dark";
@@ -263,22 +309,32 @@
     const root = document.documentElement;
     if (currentMode === "dark") {
       root.style.setProperty("--bg", p.bgDark);
-      root.style.setProperty("--surface", "#22201E");
-      root.style.setProperty("--surface-2", "#2C2926");
+      root.style.setProperty("--surface", "rgba(34, 32, 30, 0.86)");
+      root.style.setProperty("--surface-solid", "#22201E");
+      root.style.setProperty("--surface-2", "rgba(46, 43, 40, 0.85)");
       root.style.setProperty("--text", "#F4F1ED");
       root.style.setProperty("--muted", "#A39E96");
       root.style.setProperty("--accent", p.accentDark);
       root.style.setProperty("--accent-text", "#1A1614");
       root.style.setProperty("--border", "rgba(255,255,255,0.08)");
+      root.style.setProperty("--glass-bg", "rgba(36, 34, 32, 0.76)");
+      root.style.setProperty("--glass-border", "rgba(255, 255, 255, 0.12)");
+      root.style.setProperty("--pill-bg", "rgba(255, 255, 255, 0.12)");
+      root.style.setProperty("--pill-shadow", "0 4px 14px rgba(0, 0, 0, 0.25)");
     } else {
       root.style.setProperty("--bg", p.bgLight);
-      root.style.setProperty("--surface", "#FFFFFF");
-      root.style.setProperty("--surface-2", "#EFECE6");
+      root.style.setProperty("--surface", "rgba(255, 255, 255, 0.88)");
+      root.style.setProperty("--surface-solid", "#FFFFFF");
+      root.style.setProperty("--surface-2", "rgba(239, 236, 230, 0.88)");
       root.style.setProperty("--text", "#1F1D1A");
       root.style.setProperty("--muted", "#78736C");
       root.style.setProperty("--accent", p.accentLight);
       root.style.setProperty("--accent-text", "#FFFFFF");
       root.style.setProperty("--border", "rgba(31,29,26,0.08)");
+      root.style.setProperty("--glass-bg", "rgba(255, 255, 255, 0.72)");
+      root.style.setProperty("--glass-border", "rgba(255, 255, 255, 0.75)");
+      root.style.setProperty("--pill-bg", "#FFFFFF");
+      root.style.setProperty("--pill-shadow", "0 4px 16px rgba(0, 0, 0, 0.08)");
     }
     document.getElementById("mode-light").classList.toggle("active", currentMode === "light");
     document.getElementById("mode-dark").classList.toggle("active", currentMode === "dark");
@@ -296,31 +352,86 @@
 
   function setThemeMode(mode) { currentMode = mode; localStorage.setItem("diary_mode", mode); applyTheme(); }
 
+  const dayNamesFull = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
   const dayKeys = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
-  const fullDayNames = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
-  const monthNames = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+  const monthsGen = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
 
-  function getRealDayContext() {
+  function getActiveDayContext() {
     const now = new Date();
-    const dow = now.getDay(); // 0=Вс, 1=Пн...
+    const dow = now.getDay();
     const mins = now.getHours() * 60 + now.getMinutes();
     if (dow === 0) return { key: "Пн", isTomorrow: true };
+    if (dow === 6 && mins >= 15 * 60) return { key: "Пн", isTomorrow: true };
     if (mins >= 15 * 60 + 30) {
-      const next = dow === 6 ? 1 : dow + 1;
-      return { key: dayKeys[next], isTomorrow: true };
+      const nextDow = dow + 1;
+      return { key: dayKeys[nextDow] || "Пн", isTomorrow: true };
     }
     return { key: dayKeys[dow], isTomorrow: false };
   }
 
-  let scheduleData = JSON.parse(localStorage.getItem("sfera_schedule_v3") || "null") || { "Пн": [], "Вт": [], "Ср": [], "Чт": [], "Пт": [], "Сб": [] };
-  let gradesData = JSON.parse(localStorage.getItem("sfera_grades_v3") || "null") || {};
-  let selectedDay = getRealDayContext().key;
+  let diaryData = JSON.parse(localStorage.getItem("sfera_diary_v2") || "null") || {
+    "Пн": [], "Вт": [], "Ср": [], "Чт": [], "Пт": [], "Сб": []
+  };
+  let gradesData = JSON.parse(localStorage.getItem("sfera_grades_v2") || "null") || {};
+  let selectedDay = getActiveDayContext().key;
   let pickedMark = 5;
+
+  function isValidSubjectName(name) {
+    if (!name) return false;
+    const clean = String(name).trim();
+    if (clean.length < 4 || clean.length > 48) return false;
+    if (/^[0-9\s\/\.\-\:\,]+$/.test(clean)) return false;
+    return /[а-яА-ЯёЁ]{3,}/.test(clean);
+  }
+
+  // Приём расписания из АИС
+  window.receiveAisSchedule = function(jsonString) {
+    try {
+      const parsed = typeof jsonString === "string" ? JSON.parse(jsonString) : jsonString;
+      if (parsed && Object.keys(parsed).length > 0) {
+        ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб"].forEach(d => {
+          if (Array.isArray(parsed[d]) && parsed[d].length > 0) {
+            const list = parsed[d].filter(item => isValidSubjectName(item.name));
+            list.sort((a, b) => (a.s || "99:99").localeCompare(b.s || "99:99"));
+            list.forEach((item, idx) => { if (!item.n) item.n = idx + 1; });
+            diaryData[d] = list;
+          }
+        });
+        localStorage.setItem("sfera_diary_v2", JSON.stringify(diaryData));
+        renderApp();
+      }
+    } catch (e) { console.error(e); }
+  };
+
+  // Приём оценок из АИС (строго очищенных)
+  window.receiveAisGrades = function(jsonString) {
+    try {
+      const parsed = typeof jsonString === "string" ? JSON.parse(jsonString) : jsonString;
+      if (parsed && Object.keys(parsed).length > 0) {
+        const cleanGrades = {};
+        Object.keys(parsed).forEach(sub => {
+          if (isValidSubjectName(sub) && Array.isArray(parsed[sub])) {
+            const validMarks = parsed[sub].map(Number).filter(m => m >= 2 && m <= 5);
+            if (validMarks.length > 0) cleanGrades[sub.trim()] = validMarks;
+          }
+        });
+        if (Object.keys(cleanGrades).length > 0) {
+          gradesData = cleanGrades;
+          localStorage.setItem("sfera_grades_v2", JSON.stringify(gradesData));
+          renderApp();
+        }
+      }
+    } catch (e) { console.error(e); }
+  };
+
+  window.receiveAisData = function(jsonString) {
+    window.receiveAisSchedule(jsonString);
+  };
 
   function openPortalModal() { document.getElementById("portal-modal").classList.add("show"); }
   function closePortalModal() { document.getElementById("portal-modal").classList.remove("show"); }
 
-  function startSync(url) {
+  function launchPortal(url) {
     closePortalModal();
     if (window.AndroidAisBridge && window.AndroidAisBridge.openLogin) {
       window.AndroidAisBridge.openLogin(url);
@@ -329,201 +440,161 @@
     }
   }
 
-  // Раздельный приём расписания и ДЗ
-  window.receiveLessonsData = function(jsonStr) {
-    try {
-      const incoming = typeof jsonStr === "string" ? JSON.parse(jsonStr) : jsonStr;
-      if (!incoming || typeof incoming !== "object") return;
-      let updatedAny = false;
-      Object.keys(incoming).forEach(d => {
-        if (Array.isArray(incoming[d]) && incoming[d].length > 0) {
-          // Сортируем по времени начала урока, чтобы 08:00 шёл первым
-          const sorted = incoming[d].slice().sort((a, b) => (a.s || "99:99").localeCompare(b.s || "99:99"));
-          scheduleData[d] = sorted;
-          updatedAny = true;
-          // Если в уроке пришла точная оценка, аккуратно добавляем в журнал, если предметов ещё мало
-          sorted.forEach(les => {
-            const m = parseInt(les.mark);
-            if (m >= 2 && m <= 5 && les.name) {
-              if (!gradesData[les.name]) gradesData[les.name] = [];
-            }
-          });
-        }
-      });
-      if (updatedAny) {
-        localStorage.setItem("sfera_schedule_v3", JSON.stringify(scheduleData));
-        localStorage.setItem("sfera_grades_v3", JSON.stringify(gradesData));
-        renderApp();
-      }
-    } catch (e) { console.error(e); }
-  };
+  function openQuickAction() { openAddGrade(""); }
 
-  // Раздельный приём точных оценок по предметам
-  window.receiveGradesData = function(jsonStr) {
-    try {
-      const incoming = typeof jsonStr === "string" ? JSON.parse(jsonStr) : jsonStr;
-      if (!incoming || typeof incoming !== "object") return;
-      Object.keys(incoming).forEach(sub => {
-        if (Array.isArray(incoming[sub]) && incoming[sub].length > 0) {
-          gradesData[sub] = incoming[sub];
-        }
-      });
-      localStorage.setItem("sfera_grades_v3", JSON.stringify(gradesData));
-      renderApp();
-    } catch (e) { console.error(e); }
-  };
+  function openAddGrade(subjectName) {
+    document.getElementById("grade-subject-input").value = subjectName || "";
+    const allSubs = new Set(Object.keys(gradesData));
+    Object.values(diaryData).forEach(arr => (arr || []).forEach(l => { if (isValidSubjectName(l.name)) allSubs.add(l.name); }));
+    document.getElementById("subjects-datalist").innerHTML = Array.from(allSubs).map(s => `<option value="${s}">`).join("");
+    document.getElementById("grade-modal").classList.add("show");
+  }
 
-  function createLessonHTML(item, idx) {
-    const m = String(item.mark || "").trim();
-    const markClass = m.startsWith("5") ? "m5" : m.startsWith("4") ? "m4" : m.startsWith("3") ? "m3" : "m2";
+  function closeGradeModal() { document.getElementById("grade-modal").classList.remove("show"); }
+
+  function selectMarkPick(val, btn) {
+    pickedMark = val;
+    document.querySelectorAll(".pick-btn").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+  }
+
+  function saveNewGrade() {
+    const sub = document.getElementById("grade-subject-input").value.trim();
+    if (!isValidSubjectName(sub)) return;
+    if (!gradesData[sub]) gradesData[sub] = [];
+    gradesData[sub].push(pickedMark);
+    localStorage.setItem("sfera_grades_v2", JSON.stringify(gradesData));
+    closeGradeModal();
+    renderApp();
+  }
+
+  function removeGrade(sub, idx) {
+    if (!gradesData[sub]) return;
+    gradesData[sub].splice(idx, 1);
+    if (gradesData[sub].length === 0) delete gradesData[sub];
+    localStorage.setItem("sfera_grades_v2", JSON.stringify(gradesData));
+    renderApp();
+  }
+
+  function calcNeededFives(list) {
+    if (!list.length) return "Добавьте первую оценку";
+    let sum = list.reduce((a, b) => a + b, 0);
+    let cnt = list.length;
+    if (sum / cnt >= 4.5) return "Отличный результат — уже выходит пятёрка!";
+    let needed = 0;
+    while ((sum + needed * 5) / (cnt + needed) < 4.5 && needed < 50) needed++;
+    return `До пятёрки (4.50) нужно пятёрок подряд: ${needed}`;
+  }
+
+  function createLessonHTML(item) {
     const hwText = (item.hw || "").trim();
     return `
       <div class="lesson-card">
         <div class="lesson-top">
-          <div class="lesson-num">${item.n || (idx + 1)}</div>
-          <div class="lesson-times"><strong>${item.s || "--:--"}</strong><span>${item.e ? "-" + item.e : ""}</span></div>
+          <div class="lesson-num">${item.n || ""}</div>
+          <div class="lesson-times"><strong>${item.s || ""}</strong><span>${item.e ? "-" + item.e : ""}</span></div>
           <div class="lesson-main">
-            <div class="lesson-name">${item.name}</div>
-            <div class="lesson-hw ${hwText ? 'has-hw' : ''}">${hwText || "Без задания"}</div>
+            <div class="lesson-name-row">
+              <span class="lesson-name">${item.name}</span>
+              ${item.cab ? `<span class="cab-badge">каб. ${item.cab}</span>` : ""}
+            </div>
+            <div class="lesson-hw-preview">${hwText || "Без домашнего задания"}</div>
           </div>
-          <div class="lesson-right">
-            ${m ? `<div class="mark-chip ${markClass}">${m}</div>` : ""}
-            ${item.cab ? `<div class="cab-badge">каб. ${item.cab}</div>` : ""}
-          </div>
+          <button class="add-mini-btn" onclick="openAddGrade('${item.name.replace(/'/g, "\'")}')" title="Добавить оценку">+</button>
         </div>
       </div>
     `;
   }
 
-  function calcNeededFives(marks) {
-    if (!marks || !marks.length) return "";
-    let sum = marks.reduce((a, b) => a + b, 0);
-    let cnt = marks.length;
-    if (sum / cnt >= 4.5) return "Отлично! Уже выходит пятёрка (≥ 4.50)";
-    let need = 0;
-    while ((sum + need * 5) / (cnt + need) < 4.5 && need < 50) need++;
-    return `До пятёрки (4.50) нужно пятёрок подряд: ${need}`;
-  }
-
   function renderApp() {
-    const ctx = getRealDayContext();
-    const activeDay = ctx.key;
-    const todayLessons = scheduleData[activeDay] || [];
+    const ctx = getActiveDayContext();
+    const activeList = diaryData[ctx.key] || [];
 
-    document.getElementById("home-sec-title").textContent = ctx.isTomorrow ? `Расписание на завтра (${activeDay})` : `Расписание на сегодня (${activeDay})`;
-    document.getElementById("m-lessons").textContent = todayLessons.length;
-    document.getElementById("m-lessons-lbl").textContent = ctx.isTomorrow ? "уроков завтра" : "уроков";
+    document.getElementById("home-schedule-title").textContent = ctx.isTomorrow ? `Расписание на завтра (${ctx.key})` : `Расписание на сегодня (${ctx.key})`;
+    document.getElementById("m-lessons").textContent = activeList.length;
+    document.getElementById("m-lessons-lbl").textContent = ctx.isTomorrow ? "уроков завтра" : "уроков сегодня";
 
-    const nextIdx = (dayKeys.indexOf(activeDay) + 1) % 7;
-    const nextDayKey = nextIdx === 0 ? "Пн" : dayKeys[nextIdx];
-    const hwCount = (scheduleData[nextDayKey] || []).filter(x => x.hw && x.hw.trim().length > 0).length;
+    const hwCount = activeList.filter(x => x.hw && x.hw.trim() && !x.hw.toLowerCase().includes("без домашнего")).length;
     document.getElementById("m-hw").textContent = hwCount;
 
-    if (todayLessons.length > 0) {
-      document.getElementById("home-lessons").innerHTML = todayLessons.map(createLessonHTML).join("");
-      const first = todayLessons[0];
-      const second = todayLessons[1];
-      document.getElementById("live-now").textContent = `${ctx.isTomorrow ? "Завтра: " : ""}${first.name}${first.cab ? " (каб. " + first.cab + ")" : ""}`;
-      if (second) {
-        document.getElementById("live-arrow").classList.remove("hidden");
-        document.getElementById("live-next").textContent = `${second.name} ${second.s || ""}`;
-      } else {
-        document.getElementById("live-arrow").classList.add("hidden");
-        document.getElementById("live-next").textContent = "";
-      }
-    } else {
+    if (activeList.length === 0) {
       document.getElementById("home-lessons").innerHTML = `
-        <div class="empty-box">
-          Расписание пока не загружено.<br>Нажмите кнопку ниже, войдите в АИС и выберите «📅 УРОКИ».
-          <button class="primary-btn" onclick="openPortalModal()">↻ Загрузить расписание и ДЗ</button>
+        <div class="empty-state">
+          <div class="empty-title">Расписание пока не загружено</div>
+          <div class="empty-sub">Нажмите «↻ Дневник» сверху, войдите в свой портал и нажмите «📅 УРОКИ» на странице расписания.</div>
+          <button class="primary-btn" onclick="openPortalModal()">Подключить дневник</button>
         </div>
       `;
-      document.getElementById("live-now").textContent = "Нет загруженных уроков";
-      document.getElementById("live-arrow").classList.add("hidden");
-      document.getElementById("live-next").textContent = "";
+      document.getElementById("live-now").textContent = "Нет данных";
+      document.getElementById("live-next").textContent = "нажми «↻ Дневник»";
+    } else {
+      document.getElementById("home-lessons").innerHTML = activeList.map(createLessonHTML).join("");
+      const first = activeList[0];
+      const second = activeList[1];
+      document.getElementById("live-now").textContent = `${ctx.isTomorrow ? "Завтра: " : ""}${first.name}${first.cab ? " (каб. " + first.cab + ")" : ""}`;
+      document.getElementById("live-next").textContent = second ? `${second.name} ${second.s || ""}` : "последний урок";
     }
 
-    // Вкладка Неделя
-    const weekDays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
-    if (!weekDays.includes(selectedDay)) selectedDay = "Пн";
-    document.getElementById("days-strip").innerHTML = weekDays.map(d =>
+    const days = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+    if (!days.includes(selectedDay)) selectedDay = ctx.key;
+    document.getElementById("days-strip").innerHTML = days.map(d =>
       `<div class="day-tab ${d === selectedDay ? 'active' : ''}" onclick="selectedDay='${d}';renderApp()">${d}</div>`
     ).join("");
-    const selList = scheduleData[selectedDay] || [];
-    document.getElementById("week-lessons").innerHTML = selList.length
-      ? selList.map(createLessonHTML).join("")
-      : `<div class="empty-box">На ${selectedDay} уроков нет. Откройте страницу дневника на нужную неделю и нажмите «📅 УРОКИ».</div>`;
 
-    // Вкладка Оценки
-    const subs = Object.keys(gradesData).sort();
+    const weekList = diaryData[selectedDay] || [];
+    document.getElementById("week-lessons").innerHTML = weekList.length
+      ? weekList.map(createLessonHTML).join("")
+      : `<div class="empty-state"><div class="empty-title">На ${selectedDay} уроков нет</div><div class="empty-sub">Переключите день недели или обновите расписание через «↻ Дневник».</div></div>`;
+
     let totalSum = 0, totalCnt = 0;
-    subs.forEach(s => {
-      (gradesData[s] || []).forEach(m => { totalSum += m; totalCnt++; });
+    const validSubs = Object.keys(gradesData).filter(isValidSubjectName);
+    validSubs.forEach(sub => {
+      (gradesData[sub] || []).forEach(m => { totalSum += m; totalCnt++; });
     });
-    const avgStr = totalCnt ? (totalSum / totalCnt).toFixed(2) : "—";
+
+    const avgStr = totalCnt > 0 ? (totalSum / totalCnt).toFixed(2) : "—";
     document.getElementById("m-avg").textContent = avgStr;
 
-    document.getElementById("subjects-datalist").innerHTML = subs.map(s => `<option value="${s}">`).join("");
-    document.getElementById("grades-container").innerHTML = subs.length ? subs.map(sub => {
-      const list = gradesData[sub] || [];
-      const avg = list.length ? (list.reduce((a, b) => a + b, 0) / list.length).toFixed(2) : "—";
-      return `
-        <div class="grade-card">
-          <div class="grade-head"><strong>${sub}</strong><span class="grade-avg">${avg}</span></div>
-          <div class="grades-list">
-            ${list.map((m, i) => `<div class="mark-chip m${m}" title="Нажмите, чтобы удалить" onclick="removeGrade('${sub.replace(/'/g, "\'")}', ${i})">${m}</div>`).join("")}
-            <button class="add-mark-mini" onclick="openAddGrade('${sub.replace(/'/g, "\'")}')">+</button>
-          </div>
-          ${list.length ? `<div class="grade-hint">${calcNeededFives(list)}</div>` : ""}
+    if (validSubs.length === 0) {
+      document.getElementById("grades-container").innerHTML = `
+        <div class="empty-state">
+          <div class="empty-title">Оценок пока нет</div>
+          <div class="empty-sub">Загрузите отметки со страницы журнала через «↻ Дневник» → «★ ОЦЕНКИ» или добавьте первую оценку вручную кнопкой «+».</div>
+          <button class="primary-btn" onclick="openAddGrade('')">+ Добавить оценку вручную</button>
         </div>
       `;
-    }).join("") : `<div class="empty-box">Оценок пока нет. Откройте вкладку «Отметки из журнала» в АИС и нажмите «★ ОЦЕНКИ», либо добавьте вручную.</div>`;
+    } else {
+      document.getElementById("grades-container").innerHTML = validSubs.map(sub => {
+        const list = gradesData[sub] || [];
+        const avg = list.length ? (list.reduce((a, b) => a + b, 0) / list.length).toFixed(2) : "—";
+        return `
+          <div class="grade-card">
+            <div class="grade-head"><strong>${sub}</strong><span class="grade-avg">${avg}</span></div>
+            <div class="grades-list">
+              ${list.map((m, i) => `<div class="mark-chip m${m}" onclick="removeGrade('${sub.replace(/'/g, "\'")}', ${i})" title="Нажмите, чтобы удалить">${m}</div>`).join("")}
+              <button class="add-mini-btn" onclick="openAddGrade('${sub.replace(/'/g, "\'")}')">+</button>
+            </div>
+            <div class="grade-hint">${calcNeededFives(list)}</div>
+          </div>
+        `;
+      }).join("");
+    }
 
-    // Обновление нативного виджета
     if (window.AndroidAisBridge && window.AndroidAisBridge.updateWidget) {
-      const first = todayLessons[0];
-      const second = todayLessons[1];
-      const line1 = first ? `${first.name}${first.cab ? " каб. " + first.cab : ""}` : "Нет уроков";
-      const line2 = second ? `${second.name} ${second.s || ""}` : "";
+      const f = activeList[0] || { name: "Нет уроков", cab: "" };
+      const s = activeList[1] || { name: "—", s: "" };
       window.AndroidAisBridge.updateWidget(
-        String(todayLessons.length),
+        String(activeList.length),
         String(hwCount),
         avgStr,
-        line1,
-        line2
+        `${f.name}${f.cab ? " каб " + f.cab : ""}`,
+        `${s.name} ${s.s || ""}`
       );
     }
   }
 
-  function openAddGrade(sub) {
-    document.getElementById("grade-subject-input").value = sub || "";
-    document.getElementById("grade-modal").classList.add("show");
-  }
-  function closeGradeModal() { document.getElementById("grade-modal").classList.remove("show"); }
-  function selectPickMark(m, btn) {
-    pickedMark = m;
-    document.querySelectorAll(".pick-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-  }
-  function saveManualGrade() {
-    const sub = document.getElementById("grade-subject-input").value.trim();
-    if (!sub) return;
-    if (!gradesData[sub]) gradesData[sub] = [];
-    gradesData[sub].push(pickedMark);
-    localStorage.setItem("sfera_grades_v3", JSON.stringify(gradesData));
-    closeGradeModal();
-    renderApp();
-  }
-  function removeGrade(sub, idx) {
-    if (!gradesData[sub]) return;
-    gradesData[sub].splice(idx, 1);
-    if (gradesData[sub].length === 0) delete gradesData[sub];
-    localStorage.setItem("sfera_grades_v3", JSON.stringify(gradesData));
-    renderApp();
-  }
-
   function switchView(view, btn) {
-    document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".dock-tab").forEach(b => b.classList.remove("active"));
     if (btn) btn.classList.add("active");
     ["home", "schedule", "grades"].forEach(v => document.getElementById("view-" + v).classList.toggle("hidden", v !== view));
   }
@@ -534,9 +605,10 @@
   function updateClock() {
     const now = new Date();
     document.getElementById("clock").textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-    document.getElementById("weekday-label").textContent = fullDayNames[now.getDay()];
-    document.getElementById("date-label").textContent = `${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+    document.getElementById("weekday-label").textContent = dayNamesFull[now.getDay()];
+    document.getElementById("date-label").textContent = `${now.getDate()} ${monthsGen[now.getMonth()]} ${now.getFullYear()}`;
   }
+
   setInterval(updateClock, 1000);
   updateClock();
   applyTheme();
