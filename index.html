@@ -612,16 +612,7 @@
     if (window.AndroidAisBridge && window.AndroidAisBridge.updateWidget) {
       const f = activeList[0] || { name: "Нет уроков", cab: "" };
       const s = activeList[1] || { name: "—", s: "" };
-      const now = new Date();
-      window.AndroidAisBridge.updateWidget(
-        `${now.getDate()} ${monthsGen[now.getMonth()]}`,
-        document.getElementById("quarter-label").textContent,
-        String(activeList.length),
-        String(hwCount),
-        String(activeList.length),
-        `${f.name}${f.cab ? " каб " + f.cab : ""}`,
-        `${s.name} ${s.s || ""}`
-      );
+
     }
   }
 
@@ -645,6 +636,59 @@
   updateClock();
   applyTheme();
   renderApp();
+</script>
+<style>.ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;flex:none}.ring b{width:74px;height:74px;border-radius:50%;background:var(--surface-solid);display:grid;place-items:center}
+.br{text-align:center;font-size:12px;opacity:.65;padding:6px;margin-bottom:8px}.hwc{display:block;width:100%;text-align:right;padding:8px;margin:-4px 0 8px;background:none;border:0;color:inherit}
+#now{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:16px;margin:12px 0}#solver{padding:16px;margin-top:12px}#solver input{width:30%;margin-right:3%}</style>
+<script>
+(function(){
+const mm=t=>{const m=/(\d{1,2}):(\d\d)/.exec(t||"");return m?+m[1]*60+ +m[2]:null};
+const hm=x=>String(x/60|0).padStart(2,"0")+":"+String(x%60).padStart(2,"0");
+// если журнал не отдал время: уроки с 08:30 по 45 минут, перемены 10 минут
+const times=(l,i)=>{const n=(+l.n||i+1)-1,s=mm(l.s)??510+n*55;return [s,mm(l.e)??s+45]};
+const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let done={};try{done=JSON.parse(localStorage.getItem("hw_done"))||{}}catch(e){}
+const home=document.getElementById("home-lessons");
+home.insertAdjacentHTML("beforebegin",'<div class="hero-card" id="now"></div>');
+document.getElementById("view-home").insertAdjacentHTML("beforeend",'<div class="hero-card" id="solver"><b>ax² + bx + c = 0</b><p><input class="field-input" placeholder="a" inputmode="text"><input class="field-input" placeholder="b" inputmode="text"><input class="field-input" placeholder="c" inputmode="text"></p><div id="roots">Введите коэффициенты</div></div>');
+const inp=[...document.querySelectorAll("#solver input")];
+inp.forEach(i=>i.oninput=()=>{
+  const [a,b,c]=inp.map(x=>x.value.trim()===""?NaN:Number(x.value.replace(",","."))),out=document.getElementById("roots");
+  if([a,b,c].some(isNaN))return out.textContent="Введите коэффициенты";
+  if(a===0)return out.textContent="a не должно быть 0";
+  const D=b*b-4*a*c,r=x=>+x.toFixed(4);
+  out.textContent=D<0?`D = ${r(D)}, действительных корней нет`:`D = ${r(D)}; x₁ = ${r((-b-Math.sqrt(D))/(2*a))}; x₂ = ${r((-b+Math.sqrt(D))/(2*a))}`;
+});
+function tick(){
+  const d=new Date(),t=d.getHours()*60+d.getMinutes(),list=diaryData[dayKeys[d.getDay()]]||[];
+  let title="Сегодня уроков нет",sub="",p=0;
+  if(list.length){
+    const i=list.findIndex((l,i)=>t<times(l,i)[1]);
+    if(i<0){title="Уроки закончились";p=100}
+    else{const [s,e]=times(list[i],i);
+      if(t>=s){title="Идёт "+(list[i].n||i+1)+" урок";sub=`${list[i].name}, ещё ${e-t} мин`;p=Math.round((t-s)/(e-s)*100)}
+      else{title=i?"Перемена":"Скоро уроки";sub=`${list[i].name} через ${s-t} мин`}}
+  }
+  document.getElementById("now").innerHTML=`<div><h3>${title}</h3><div>${esc(sub)}</div></div><div class="ring" style="background:conic-gradient(var(--accent) ${p}%,rgba(128,128,128,.25) 0)"><b>${p}%</b></div>`;
+}
+const base=createLessonHTML;
+const render=renderApp;
+window.renderApp=function(){
+  render();
+  [["home-lessons",getActiveDayContext().key],["week-lessons",selectedDay]].forEach(([id,day])=>{
+    const list=diaryData[day]||[];if(!list.length)return;
+    document.getElementById(id).innerHTML=list.map((l,i)=>{
+      const [s,e]=times(l,i),k=day+"|"+l.name+"|"+l.hw,nx=list[i+1]&&times(list[i+1],i+1)[0];
+      return base({...l,s:hm(s),e:hm(e)})+(l.hw?`<button class="hwc" data-k="${esc(k)}">${done[k]?"✅ Сделано":"⚪ Отметить домашку"}</button>`:"")+(nx>e?`<div class="br">☕ Перемена · ${nx-e} мин</div>`:"");
+    }).join("");
+  });
+  tick();
+  const week={};Object.keys(diaryData).forEach(day=>week[day]=(diaryData[day]||[]).map((l,i)=>{const [s,e]=times(l,i);return{s,e,name:l.name,room:l.cab||""}}));
+  try{window.AndroidAisBridge&&window.AndroidAisBridge.updateWidget("",JSON.stringify(week),"","","","","")}catch(e){}
+};
+document.addEventListener("click",ev=>{const b=ev.target.closest(".hwc");if(!b)return;const k=b.dataset.k;done[k]=!done[k];try{localStorage.setItem("hw_done",JSON.stringify(done))}catch(e){}window.renderApp()});
+setInterval(tick,15000);window.renderApp();
+})();
 </script>
 </body>
 </html>
