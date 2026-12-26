@@ -131,6 +131,22 @@
     .swatch-check { position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
 
     .hidden { display: none !important; }
+
+    /* ЖИДКОЕ СТЕКЛО */
+    body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
+      radial-gradient(circle at 10% 8%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 42%),
+      radial-gradient(circle at 95% 38%, color-mix(in srgb, var(--blue) 38%, transparent), transparent 40%),
+      radial-gradient(circle at 20% 92%, color-mix(in srgb, var(--accent) 40%, transparent), transparent 45%), var(--bg); }
+    body { background: transparent; }
+    .hero-card, .lesson-card, .grade-card, .empty-state, .icon-btn, .sync-pill, .pill-btn, .day-tab, .glass-dock, .sheet, .portal-btn, .field-input, .pick-btn, .mode-switch, .swatch-tile, .metric-box, .live-pill, .grade-hint, .add-mini-btn, .primary-btn, .fab-plus {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--surface-solid) 62%, transparent), color-mix(in srgb, var(--surface-solid) 30%, transparent));
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.35), inset 0 -1px 1px rgba(255,255,255,0.08), 0 8px 24px rgba(0,0,0,0.10); }
+    .hero-card, .lesson-card, .grade-card, .empty-state, .icon-btn, .sync-pill, .glass-dock, .sheet, .fab-plus {
+      backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); }
+    .day-tab.active, .pick-btn.selected, .mode-btn.active, .primary-btn, .fab-plus {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 95%, transparent), color-mix(in srgb, var(--accent) 68%, transparent)); }
+    .sheet { border-radius: 28px 28px 0 0; }
   </style>
 </head>
 <body>
@@ -424,6 +440,19 @@
     } catch (e) { console.error(e); }
   };
 
+  // Точка входа, которую вызывает Android после кнопок «УРОКИ» и «ОЦЕНКИ»
+  window.receiveAisPayload = function(payload) {
+    try {
+      const data = typeof payload === "string" ? JSON.parse(payload) : payload;
+      if (!data) return;
+      if (data.type === "grades") window.receiveAisGrades(data.grades);
+      if (data.type === "lessons") {
+        Object.values(data.schedule || {}).forEach(list => list.forEach(l => { l.cab = l.cab || l.room || ""; }));
+        window.receiveAisSchedule(data.schedule);
+      }
+    } catch (e) { console.error(e); }
+  };
+
   window.receiveAisData = function(jsonString) {
     window.receiveAisSchedule(jsonString);
   };
@@ -583,10 +612,13 @@
     if (window.AndroidAisBridge && window.AndroidAisBridge.updateWidget) {
       const f = activeList[0] || { name: "Нет уроков", cab: "" };
       const s = activeList[1] || { name: "—", s: "" };
+      const now = new Date();
       window.AndroidAisBridge.updateWidget(
+        `${now.getDate()} ${monthsGen[now.getMonth()]}`,
+        document.getElementById("quarter-label").textContent,
         String(activeList.length),
         String(hwCount),
-        avgStr,
+        String(activeList.length),
         `${f.name}${f.cab ? " каб " + f.cab : ""}`,
         `${s.name} ${s.s || ""}`
       );
