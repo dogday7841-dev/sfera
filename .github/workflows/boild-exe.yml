@@ -17,10 +17,15 @@ jobs:
           mkdir app
           cp index.html app/
           cat > app/main.js <<'EOF'
-          const { app, BrowserWindow } = require('electron');
+          const { app, BrowserWindow, screen } = require('electron');
           app.whenReady().then(() => {
-            const w = new BrowserWindow({ width: 440, height: 860, autoHideMenuBar: true, title: 'Сфера' });
+            const w = new BrowserWindow({ width: 1200, height: 800, autoHideMenuBar: true, title: 'Сфера' });
             w.loadFile('index.html');
+            const area = screen.getPrimaryDisplay().workArea;
+            const mini = new BrowserWindow({ width: 280, height: 170, x: area.x + area.width - 296, y: area.y + 16,
+              frame: false, transparent: true, alwaysOnTop: true, resizable: false, skipTaskbar: true });
+            mini.loadFile('index.html', { hash: 'widget' });
+            w.on('closed', () => app.quit());
           });
           app.on('window-all-closed', () => app.quit());
           EOF
@@ -28,9 +33,23 @@ jobs:
           {
             "name": "sfera", "version": "1.0.0", "main": "main.js",
             "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
-            "build": { "appId": "ru.sfera.diary", "productName": "Sfera", "win": { "target": "portable" } }
+            "build": { "appId": "ru.sfera.diary", "productName": "Sfera", "win": { "target": "nsis", "icon": "icon.png" },
+              "nsis": { "oneClick": true, "createDesktopShortcut": "always", "createStartMenuShortcut": true, "shortcutName": "Сфера" } }
           }
           EOF
+          cat > app/icon.py <<'EOF'
+          import zlib, struct
+          N = 512
+          def px(x, y):
+              dx, dy = x - N/2, y - N/2
+              if dx*dx + dy*dy > (N/2 - 8)**2: return (0, 0, 0, 0)
+              h = max(0, 1 - ((x - N*0.36)**2 + (y - N*0.32)**2)**0.5 / (N*0.62))
+              return tuple(int(c + (255 - c) * h * h) for c in (217, 119, 87)) + (255,)
+          raw = b"".join(b"\0" + bytes(v for x in range(N) for v in px(x, y)) for y in range(N))
+          chunk = lambda k, d: struct.pack(">I", len(d)) + k + d + struct.pack(">I", zlib.crc32(k + d))
+          open("app/icon.png", "wb").write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", N, N, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+          EOF
+          python app/icon.py
           cd app
           npm install
           npx electron-builder --win --publish never
