@@ -377,8 +377,8 @@
     const dow = now.getDay();
     const mins = now.getHours() * 60 + now.getMinutes();
     if (dow === 0) return { key: "Пн", isTomorrow: true };
-    if (dow === 6 && mins >= 15 * 60) return { key: "Пн", isTomorrow: true };
-    if (mins >= 15 * 60 + 30) {
+    if (dow === 6 && mins >= 14 * 60) return { key: "Пн", isTomorrow: true };
+    if (mins >= 14 * 60) {
       const nextDow = dow + 1;
       return { key: dayKeys[nextDow] || "Пн", isTomorrow: true };
     }
@@ -706,9 +706,70 @@ function draw(){
 }
 document.getElementById("debts").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;const k=b.dataset.s;d[k]=Math.max(0,d[k]+ +b.dataset.v);try{localStorage.setItem("um_debts",JSON.stringify(d))}catch(x){}draw()};
 const box=document.getElementById("sync-code"),msg=document.getElementById("sync-msg");
-document.getElementById("sync-out").onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}o.um_debts=JSON.stringify(d);box.value=JSON.stringify({sfera:o});box.select();msg.textContent="Скопируйте код и вставьте на другом устройстве"};
+document.getElementById("sync-out").onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=="wallpaper")o[k]=localStorage.getItem(k)}o.um_debts=JSON.stringify(d);box.value=JSON.stringify({sfera:o});box.select();msg.textContent="Скопируйте код и вставьте на другом устройстве"};
 document.getElementById("sync-in").onclick=()=>{try{const o=JSON.parse(box.value).sfera;Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,v));location.reload()}catch(e){msg.textContent="Это не код «Сферы»"}};
 draw();
+})();
+</script>
+<script>
+(function(){
+const home=document.getElementById("view-home");
+document.getElementById("solver")?.remove();
+home.insertAdjacentHTML("beforeend",'<div class="hero-card" style="padding:16px;margin-top:12px"><button class="pill-btn" id="um-open">Войти в Умскул</button> <button class="pill-btn" id="wp-pick">Свои обои</button> <button class="pill-btn" id="wp-del">Убрать обои</button> <button class="pill-btn" id="q-set">Дата конца четверти</button><input type="file" id="wp-file" accept="image/*" hidden><input type="date" id="q-date" class="field-input" hidden></div>');
+const $=i=>document.getElementById(i),UM="https://nd.umschool.net/home";
+$("um-open").onclick=()=>launchPortal(UM);
+document.querySelector("#portal-modal .portal-btn").insertAdjacentHTML("beforebegin",'<button class="portal-btn" onclick="launchPortal(\'https://nd.umschool.net/home\')"><div><strong>Умскул</strong><span>Вебинары и домашние работы</span></div><span>›</span></button>');
+// конец четверти: примерные даты, свою можно задать кнопкой
+const ends=[["I","2026-10-30"],["II","2026-12-30"],["III","2027-03-26"],["IV","2027-05-26"],["I","2027-10-29"]];
+function quarter(){
+  const now=new Date();now.setHours(0,0,0,0);
+  const own=localStorage.getItem("q_end"),at=s=>new Date(s+"T00:00:00");
+  const next=ends.find(e=>at(e[1])>=now),end=own&&at(own)>=now?at(own):next&&at(next[1]);
+  $("quarter-label").textContent=end?`${next?next[0]+" четверть • ":""}до конца ${Math.round((end-now)/864e5)} дн.`:"Задайте дату конца четверти";
+}
+$("q-set").onclick=()=>{$("q-date").hidden=false};
+$("q-date").onchange=e=>{localStorage.setItem("q_end",e.target.value);e.target.hidden=true;quarter()};
+const style=document.head.appendChild(document.createElement("style"));
+function wall(){const w=localStorage.getItem("wallpaper");style.textContent=w?`body::before{background:url(${w}) center/cover !important}`:""}
+$("wp-pick").onclick=()=>$("wp-file").click();
+$("wp-del").onclick=()=>{localStorage.removeItem("wallpaper");wall()};
+$("wp-file").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);try{localStorage.setItem("wallpaper",c.toDataURL("image/jpeg",.8));wall()}catch(x){alert("Картинка слишком большая")}URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)};
+const prev=window.renderApp;window.renderApp=function(){prev();quarter()};
+wall();quarter();setInterval(quarter,3600000);
+})();
+</script>
+<style>
+body::before{inset:-40px !important;filter:blur(var(--wb,0px))}
+.hero-card,.lesson-card,.grade-card,.empty-state,.glass-dock,.sheet,.metric-box,.live-pill,.icon-btn,.sync-pill,.fab-plus{
+ -webkit-backdrop-filter:blur(var(--gb,22px)) saturate(190%) brightness(1.08) !important;backdrop-filter:blur(var(--gb,22px)) saturate(190%) brightness(1.08) !important;
+ border-color:rgba(255,255,255,.3) !important;
+ box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.45),inset -1.5px -1.5px 1px rgba(255,255,255,.22),inset 0 0 18px rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.18) !important}
+.hero-card,.lesson-card,.grade-card,.empty-state,.glass-dock,.metric-box,.live-pill{
+ background:linear-gradient(135deg,color-mix(in srgb,var(--surface-solid) var(--ga,40%),transparent),color-mix(in srgb,var(--surface-solid) calc(var(--ga,40%) / 2),transparent)) !important}
+#view-settings .hero-card{padding:16px;margin-bottom:12px}#view-settings input[type=range]{width:100%}#view-settings .pill-btn{margin:4px 4px 4px 0}
+</style>
+<script>
+(function(){
+const $=i=>document.getElementById(i),grades=$("view-grades");
+grades.insertAdjacentHTML("afterend",'<div id="view-settings" class="hidden"><h2>Настройки</h2><div class="hero-card" id="st-glass"><b>Жидкое стекло</b></div><div class="hero-card" id="st-main"></div></div>');
+const view=$("view-settings"),root=document.documentElement;
+[["gb","Размытие карточек",0,40,22,"px"],["ga","Плотность стекла",5,80,40,"%"],["wb","Размытие обоев",0,30,0,"px"]].forEach(([k,label,min,max,def,u])=>{
+  const v=localStorage.getItem(k)??def,set=x=>root.style.setProperty("--"+k,x+u);
+  $("st-glass").insertAdjacentHTML("beforeend",`<div style="margin-top:10px">${label}<input type="range" id="r-${k}" min="${min}" max="${max}" value="${v}"></div>`);
+  set(v);$("r-"+k).oninput=e=>{set(e.target.value);localStorage.setItem(k,e.target.value)};
+});
+// всё из старых окон и нижних карточек переезжает во вкладку
+const move=(el,to)=>el&&to.appendChild(el);
+move($("um-open")?.parentElement,view);
+move($("sync"),view);
+const sheet=document.querySelector("#settings-modal .sheet");
+if(sheet)[...sheet.children].filter(c=>!c.classList.contains("sheet-head")).forEach(c=>move(c,$("st-main")));
+if(!$("st-main").children.length)$("st-main").remove();
+document.querySelector(".glass-dock").insertAdjacentHTML("beforeend",'<button class="dock-tab" id="tab-st"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span class="tab-lbl">Настройки</span></button>');
+const old=window.switchView;
+window.switchView=(v,b)=>{view.classList.toggle("hidden",v!=="settings");old(v,b)};
+$("tab-st").onclick=function(){window.switchView("settings",this)};
+window.openSettings=()=>$("tab-st").click();
 })();
 </script>
 </body>
