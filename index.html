@@ -772,5 +772,43 @@ $("tab-st").onclick=function(){window.switchView("settings",this)};
 window.openSettings=()=>$("tab-st").click();
 })();
 </script>
+<style>
+@media (min-width:900px){
+ .app{max-width:1180px;margin:0 auto;padding:24px 24px 32px 244px}
+ .dock-wrap{left:20px;top:20px;bottom:20px;transform:none;width:200px;max-width:none;flex-direction:column;align-items:stretch}
+ .glass-dock{flex:1;flex-direction:column;justify-content:flex-start;align-items:stretch;height:auto;gap:6px;padding:12px;border-radius:26px}
+ .dock-tab{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:12px}
+ .fab-plus{width:100%;border-radius:18px}
+ #view-home:not(.hidden){display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+ #week-lessons,#view-grades :has(> .grade-card){display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+ #view-settings:not(.hidden){display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+ #view-settings h2{grid-column:1/-1}
+ .modal-backdrop{align-items:center}.sheet{border-radius:28px}
+}
+</style>
+<script>
+(function(){
+if(!matchMedia("(min-width:900px)").matches)return;
+const home=document.getElementById("view-home"),L=document.createElement("div"),R=document.createElement("div"),kids=[...home.children];
+const clock=document.getElementById("clock").closest(".hero-card");
+kids.forEach(k=>(k===clock||k.id==="debts"?L:R).appendChild(k));
+L.prepend(clock);home.append(L,R);
+})();
+</script>
+<script>
+(function(){
+if(location.hash!=="#widget")return;
+document.head.insertAdjacentHTML("beforeend",'<style>html,body{background:transparent !important;overflow:hidden;margin:0;padding:0}body::before{display:none}body>*:not(#pw){display:none !important}#pw{position:fixed;inset:6px;border-radius:22px;padding:14px;color:#fff;background:linear-gradient(135deg,rgba(74,46,37,.88),rgba(20,18,17,.82));border:1px solid rgba(255,255,255,.3);-webkit-app-region:drag;font:14px system-ui}#pw b{display:block;font-size:30px}#pw button{position:absolute;right:10px;top:10px;-webkit-app-region:no-drag;background:none;border:0;color:#fff;font-size:16px;cursor:pointer}#pw p{margin:6px 0 0}</style>');
+document.body.insertAdjacentHTML("beforeend",'<div id="pw"><button onclick="window.close()">✕</button><b id="pw-t"></b><p id="pw-l"></p><p id="pw-d"></p></div>');
+const g=i=>document.getElementById(i);
+function draw(){
+  const d=new Date();g("pw-t").textContent=d.toTimeString().slice(0,5);
+  g("pw-l").textContent=[...(g("now")?.firstElementChild?.children||[])].map(e=>e.textContent).filter(Boolean).join(": ");
+  g("pw-d").textContent=g("debts")?.querySelector("b")?.textContent||"";
+}
+draw();setInterval(draw,5000);
+addEventListener("storage",()=>location.reload());
+})();
+</script>
 </body>
 </html>
