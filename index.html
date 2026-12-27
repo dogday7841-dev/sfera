@@ -690,5 +690,26 @@ document.addEventListener("click",ev=>{const b=ev.target.closest(".hwc");if(!b)r
 setInterval(tick,15000);window.renderApp();
 })();
 </script>
+<div id="debt-src" hidden></div>
+<script>
+(function(){
+const home=document.getElementById("view-home");
+home.insertAdjacentHTML("afterbegin",'<div class="hero-card" id="debts" style="padding:16px;margin-bottom:12px"></div>');
+home.insertAdjacentHTML("beforeend",'<div class="hero-card" id="sync" style="padding:16px;margin-top:12px"><b>Перенос между телефоном и ПК</b><textarea id="sync-code" class="field-input" rows="3" style="width:100%;margin:8px 0" placeholder="Код переноса"></textarea><button class="pill-btn" id="sync-out">Показать мой код</button> <button class="pill-btn" id="sync-in">Загрузить из кода</button><div id="sync-msg"></div></div>');
+let d={"Математика":8,"География":8,"Русский язык":7,"Информатика":5};
+try{d=JSON.parse(localStorage.getItem("um_debts"))||d}catch(e){}
+function draw(){
+  const total=Object.values(d).reduce((a,b)=>a+b,0),end=new Date(2027,0,10),now=new Date();now.setHours(0,0,0,0);
+  const days=Math.round((end-now)/864e5)+1;
+  document.getElementById("debts").innerHTML=`<b>Долги Умскула: ${total}</b><div>${!total?"Всё закрыто":days>0?`по ${Math.ceil(total/days)} в день до 10 января`:"срок 10 января прошёл"}</div>`+
+    Object.entries(d).map(([k,v])=>`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span>${k}: ${v}</span><span><button class="pill-btn" data-s="${k}" data-v="-1">Сделал</button> <button class="pill-btn" data-s="${k}" data-v="1">+1</button></span></div>`).join("");
+}
+document.getElementById("debts").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;const k=b.dataset.s;d[k]=Math.max(0,d[k]+ +b.dataset.v);try{localStorage.setItem("um_debts",JSON.stringify(d))}catch(x){}draw()};
+const box=document.getElementById("sync-code"),msg=document.getElementById("sync-msg");
+document.getElementById("sync-out").onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}o.um_debts=JSON.stringify(d);box.value=JSON.stringify({sfera:o});box.select();msg.textContent="Скопируйте код и вставьте на другом устройстве"};
+document.getElementById("sync-in").onclick=()=>{try{const o=JSON.parse(box.value).sfera;Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,v));location.reload()}catch(e){msg.textContent="Это не код «Сферы»"}};
+draw();
+})();
+</script>
 </body>
 </html>
