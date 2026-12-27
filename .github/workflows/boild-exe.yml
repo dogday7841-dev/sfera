@@ -22,9 +22,12 @@ jobs:
             const w = new BrowserWindow({ width: 1200, height: 800, autoHideMenuBar: true, title: 'Сфера' });
             w.loadFile('index.html');
             const area = screen.getPrimaryDisplay().workArea;
-            const mini = new BrowserWindow({ width: 280, height: 170, x: area.x + area.width - 296, y: area.y + 16,
+            const mini = new BrowserWindow({ width: 280, height: 320, x: area.x + area.width - 296, y: area.y + 16,
               frame: false, transparent: true, alwaysOnTop: true, resizable: false, skipTaskbar: true });
             mini.loadFile('index.html', { hash: 'widget' });
+            const hw = new BrowserWindow({ width: 280, height: 220, x: area.x + area.width - 296, y: area.y + 344,
+              frame: false, transparent: true, alwaysOnTop: true, resizable: false, skipTaskbar: true });
+            hw.loadFile('index.html', { hash: 'hw' });
             w.on('closed', () => app.quit());
           });
           app.on('window-all-closed', () => app.quit());
