@@ -180,7 +180,7 @@
         </div>
         <div class="metric-box">
           <div class="metric-val" id="m-hw">0</div>
-          <div class="metric-lbl">дз на завтра</div>
+          <div class="metric-lbl" id="m-hw-lbl">дз</div>
         </div>
         <div class="metric-box">
           <div class="metric-val" id="m-avg">—</div>
@@ -377,8 +377,8 @@
     const dow = now.getDay();
     const mins = now.getHours() * 60 + now.getMinutes();
     if (dow === 0) return { key: "Пн", isTomorrow: true };
-    if (dow === 6 && mins >= 14 * 60) return { key: "Пн", isTomorrow: true };
-    if (mins >= 14 * 60) {
+    if (dow === 6 && mins >= 15 * 60) return { key: "Пн", isTomorrow: true };
+    if (mins >= 15 * 60) {
       const nextDow = dow + 1;
       return { key: dayKeys[nextDow] || "Пн", isTomorrow: true };
     }
@@ -395,7 +395,7 @@
   function isValidSubjectName(name) {
     if (!name) return false;
     const clean = String(name).trim();
-    if (clean.length < 4 || clean.length > 48) return false;
+    if (clean.length < 3 || clean.length > 48) return false;
     if (/^[0-9\s\/\.\-\:\,]+$/.test(clean)) return false;
     return /[а-яА-ЯёЁ]{3,}/.test(clean);
   }
@@ -683,7 +683,7 @@ window.renderApp=function(){
     }).join("");
   });
   tick();
-  const week={};Object.keys(diaryData).forEach(day=>week[day]=(diaryData[day]||[]).map((l,i)=>{const [s,e]=times(l,i);return{s,e,name:l.name,room:l.cab||""}}));
+  const week={};Object.keys(diaryData).forEach(day=>week[day]=(diaryData[day]||[]).map((l,i)=>{const [s,e]=times(l,i);return{s,e,name:l.name,room:l.cab||"",hw:done[day+"|"+l.name+"|"+l.hw]?"":l.hw||""}}));
   try{window.AndroidAisBridge&&window.AndroidAisBridge.updateWidget("",JSON.stringify(week),"","","","","")}catch(e){}
 };
 document.addEventListener("click",ev=>{const b=ev.target.closest(".hwc");if(!b)return;const k=b.dataset.k;done[k]=!done[k];try{localStorage.setItem("hw_done",JSON.stringify(done))}catch(e){}window.renderApp()});
@@ -696,14 +696,15 @@ setInterval(tick,15000);window.renderApp();
 const home=document.getElementById("view-home");
 home.insertAdjacentHTML("afterbegin",'<div class="hero-card" id="debts" style="padding:16px;margin-bottom:12px"></div>');
 home.insertAdjacentHTML("beforeend",'<div class="hero-card" id="sync" style="padding:16px;margin-top:12px"><b>Перенос между телефоном и ПК</b><textarea id="sync-code" class="field-input" rows="3" style="width:100%;margin:8px 0" placeholder="Код переноса"></textarea><button class="pill-btn" id="sync-out">Показать мой код</button> <button class="pill-btn" id="sync-in">Загрузить из кода</button><div id="sync-msg"></div></div>');
-let d={"Математика":8,"География":8,"Русский язык":7,"Информатика":5};
+let d={"Математика":0,"География":0,"Русский язык":0,"Информатика":0};
 try{d=JSON.parse(localStorage.getItem("um_debts"))||d}catch(e){}
 function draw(){
   const total=Object.values(d).reduce((a,b)=>a+b,0),end=new Date(2027,0,10),now=new Date();now.setHours(0,0,0,0);
   const days=Math.round((end-now)/864e5)+1;
   document.getElementById("debts").innerHTML=`<b>Долги Умскула: ${total}</b><div>${!total?"Всё закрыто":days>0?`по ${Math.ceil(total/days)} в день до 10 января`:"срок 10 января прошёл"}</div>`+
-    Object.entries(d).map(([k,v])=>`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span>${k}: ${v}</span><span><button class="pill-btn" data-s="${k}" data-v="-1">Сделал</button> <button class="pill-btn" data-s="${k}" data-v="1">+1</button></span></div>`).join("");
+    Object.entries(d).map(([k,v])=>`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span>${k}: <input type="number" min="0" data-n="${k}" value="${v}" class="field-input" style="width:64px;padding:4px"></span><span><button class="pill-btn" data-s="${k}" data-v="-1">Сделал</button> <button class="pill-btn" data-s="${k}" data-v="1">+1</button></span></div>`).join("");
 }
+document.getElementById("debts").onchange=e=>{const k=e.target.dataset.n;if(!k)return;d[k]=Math.max(0,Math.floor(+e.target.value)||0);try{localStorage.setItem("um_debts",JSON.stringify(d))}catch(x){}draw()};
 document.getElementById("debts").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;const k=b.dataset.s;d[k]=Math.max(0,d[k]+ +b.dataset.v);try{localStorage.setItem("um_debts",JSON.stringify(d))}catch(x){}draw()};
 const box=document.getElementById("sync-code"),msg=document.getElementById("sync-msg");
 document.getElementById("sync-out").onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=="wallpaper")o[k]=localStorage.getItem(k)}o.um_debts=JSON.stringify(d);box.value=JSON.stringify({sfera:o});box.select();msg.textContent="Скопируйте код и вставьте на другом устройстве"};
@@ -797,8 +798,8 @@ L.prepend(clock);home.append(L,R);
 </script>
 <script>
 (function(){
-if(location.hash!=="#widget")return;
-document.head.insertAdjacentHTML("beforeend",'<style>html,body{background:transparent !important;overflow:hidden;margin:0;padding:0}body::before{display:none}body>*:not(#pw){display:none !important}#pw{position:fixed;inset:6px;border-radius:22px;padding:14px;color:#fff;background:linear-gradient(135deg,rgba(74,46,37,.88),rgba(20,18,17,.82));border:1px solid rgba(255,255,255,.3);-webkit-app-region:drag;font:14px system-ui}#pw b{display:block;font-size:30px}#pw button{position:absolute;right:10px;top:10px;-webkit-app-region:no-drag;background:none;border:0;color:#fff;font-size:16px;cursor:pointer}#pw p{margin:6px 0 0}</style>');
+if(location.hash!=="#widget"&&location.hash!=="#hw")return;
+document.head.insertAdjacentHTML("beforeend",'<style>html,body{background:transparent !important;overflow:hidden;margin:0;padding:0}body::before{display:none}body>*:not(#pw){display:none !important}#pw{position:fixed;inset:6px;border-radius:22px;padding:14px;color:#fff;background:linear-gradient(135deg,rgba(74,46,37,.88),rgba(20,18,17,.82));border:1px solid rgba(255,255,255,.3);-webkit-app-region:drag;font:14px system-ui}#pw{overflow:auto}#pw b{display:block;font-size:30px}#pw button{position:absolute;right:10px;top:10px;-webkit-app-region:no-drag;background:none;border:0;color:#fff;font-size:16px;cursor:pointer}#pw p{margin:6px 0 0}</style>');
 document.body.insertAdjacentHTML("beforeend",'<div id="pw"><button onclick="window.close()">✕</button><b id="pw-t"></b><p id="pw-l"></p><p id="pw-d"></p></div>');
 const g=i=>document.getElementById(i);
 function draw(){
@@ -809,6 +810,96 @@ function draw(){
 draw();setInterval(draw,5000);
 addEventListener("storage",()=>location.reload());
 })();
+</script>
+<style>html:not(.um) #debts,html:not(.um) #um-open,html:not(.um) .um-portal,html:not(.um) #pw-d{display:none !important}</style>
+<script>
+(function(){
+const apply=on=>document.documentElement.classList.toggle("um",on);
+const on=localStorage.getItem("um_on")==="1";
+document.querySelector('#portal-modal [onclick*="umschool"]')?.classList.add("um-portal");
+document.getElementById("view-settings").querySelector("h2").insertAdjacentHTML("afterend",'<div class="hero-card"><label><input type="checkbox" id="um-on"> Я учусь в Умскуле</label></div>');
+const box=document.getElementById("um-on");box.checked=on;apply(on);
+box.onchange=()=>{localStorage.setItem("um_on",box.checked?"1":"0");apply(box.checked)};
+})();
+</script>
+<script>
+(function(){
+const days=["Пн","Вт","Ср","Чт","Пт","Сб"],$=i=>document.getElementById(i);
+$("view-settings").querySelector("h2").insertAdjacentHTML("afterend",'<div class="hero-card"><b>Расписание</b><p>Каждый урок с новой строки: предмет; кабинет; домашка</p><select id="ed-day" class="field-input">'+days.map(d=>`<option>${d}</option>`).join("")+'</select><textarea id="ed-text" class="field-input" rows="8" style="width:100%;margin:8px 0" placeholder="Алгебра; 304; № 412&#10;Физика; 211"></textarea><button class="pill-btn" id="ed-save">Сохранить день</button> <span id="ed-msg"></span></div>');
+const sel=$("ed-day"),txt=$("ed-text");
+const load=()=>{txt.value=(diaryData[sel.value]||[]).map(l=>[l.name,l.cab,l.hw].map(x=>x||"").join("; ").replace(/(; )+$/,"")).join("\n");$("ed-msg").textContent=""};
+sel.onchange=load;$("tab-st").addEventListener("click",load);
+$("ed-save").onclick=()=>{
+  const old=diaryData[sel.value]||[];
+  diaryData[sel.value]=txt.value.split("\n").map(x=>x.trim()).filter(Boolean).map((line,i)=>{
+    const [name,cab="",...hw]=line.split(";").map(x=>x.trim()),prev=old[i]&&old[i].name===name?old[i]:{};
+    return {...prev,n:i+1,name:name.replace(/[<>]/g,""),cab:cab.replace(/[<>]/g,""),hw:hw.join("; ").replace(/[<>]/g,"")};
+  });
+  localStorage.setItem("sfera_diary_v2",JSON.stringify(diaryData));
+  window.renderApp();$("ed-msg").textContent="Сохранено";
+};
+load();
+})();
+</script>
+<script>
+(function(){
+document.head.insertAdjacentHTML("beforeend",'<style>html:not(.um) #um-s{display:none !important}</style>');
+document.getElementById("view-home").insertAdjacentHTML("beforeend",'<div class="hero-card" id="um-s" style="padding:16px;margin-top:12px"></div>');
+const esc=t=>String(t).replace(/[<>&]/g,"");
+function draw(){
+  let l=[];try{l=JSON.parse(localStorage.getItem("um_sched"))||[]}catch(e){}
+  const d=new Date(),today=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const next=l.filter(x=>x.date>=today).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,6);
+  document.getElementById("um-s").innerHTML="<b>Расписание Умскула</b>"+(next.length?next.map(x=>`<p>${x.date.slice(8)}.${x.date.slice(5,7)} в ${esc(x.time)} • ${esc(x.subj)}<br>${esc(x.title)}</p>`).join(""):"<p>Откройте расписание в Умскуле и нажмите «Забрать уроки»</p>");
+}
+const prev=window.receiveAisPayload;
+window.receiveAisPayload=p=>{let o=p;try{if(typeof p==="string")o=JSON.parse(p)}catch(e){}
+  if(!o||o.type!=="um")return prev(p);
+  let l=[];try{l=JSON.parse(localStorage.getItem("um_sched"))||[]}catch(e){}
+  const dates=new Set(o.list.map(x=>x.date));
+  localStorage.setItem("um_sched",JSON.stringify(l.filter(x=>!dates.has(x.date)).concat(o.list)));draw()};
+draw();
+})();
+</script>
+<style>
+.hwc{width:auto;margin:-2px 0 10px auto;padding:6px 12px;border-radius:99px;font-size:12px;background:rgba(128,128,128,.18)}
+#view-settings p{margin:6px 0 10px;font-size:13px;opacity:.75}#view-settings .hero-card{margin-bottom:12px}#um-on{margin-right:8px}
+@media (min-width:900px){.dock-tab .tab-lbl{display:inline !important;opacity:1 !important;max-width:none !important;width:auto !important}#view-settings .hero-card{margin:0}}
+</style>
+<script>
+(function(){
+const prev=window.renderApp;
+window.renderApp=function(){prev();const t=document.querySelector("#view-home")&&document.body.innerText.includes("на завтра (");document.getElementById("m-hw-lbl").textContent=getActiveDayContext().key===dayKeys[new Date().getDay()]?"дз сегодня":"дз на завтра"};
+window.renderApp();
+})();
+</script>
+<script>
+(function(){
+const h=location.hash;if(h!=="#widget"&&h!=="#hw")return;
+document.getElementById("pw")?.remove();
+document.body.insertAdjacentHTML("beforeend",'<div id="pw"><button onclick="window.close()">✕</button><div id="pw2" style="white-space:pre-line;line-height:1.5"></div></div>');
+let done={};try{done=JSON.parse(localStorage.getItem("hw_done"))||{}}catch(e){}
+function draw(){
+  const d=new Date(),sec=d.getHours()*3600+d.getMinutes()*60+d.getSeconds();
+  const mm=t=>{const m=/(\d+):(\d\d)/.exec(t||"");return m?+m[1]*60+ +m[2]:null};
+  let out="Расписания пока нет";
+  for(let off=0;off<8;off++){
+    const day=dayKeys[(d.getDay()+off)%7];
+    const a=(diaryData[day]||[]).map((l,i)=>{const s=mm(l.s)??510+((+l.n||i+1)-1)*55;return{...l,a:s*60,b:(mm(l.e)??s+45)*60}});
+    if(!a.length||(!off&&(sec>=54000||sec>=a[a.length-1].b)))continue;
+    const label=off===0?"Сегодня":off===1?"Завтра":day;
+    if(h==="#hw"){const w=a.filter(l=>l.hw&&!done[day+"|"+l.name+"|"+l.hw]);out="Домашка • "+label+"\n"+(w.map(l=>l.name+": "+l.hw).join("\n")||"Всё сделано или не задано");break}
+    let i=off?0:a.findIndex(l=>sec<l.b),left="";
+    if(!off){const t=(sec<a[i].a?a[i].a:a[i].b)-sec;left=`До звонка ${t/60|0}:${String(t%60).padStart(2,"0")}\n`}
+    out=a[i].name+(a[i+1]?" → "+a[i+1].name:"")+"\n"+left+"Расписание • "+label+"\n"+a.map((l,k)=>(k+1)+". "+l.name).join("\n");break;
+  }
+  document.getElementById("pw2").textContent=out;
+}
+draw();setInterval(draw,1000);
+})();
+</script>
+<script>
+if(location.hash==="#widget"||location.hash==="#hw")document.head.insertAdjacentHTML("beforeend",'<style>#pw{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 45%,transparent),linear-gradient(135deg,rgba(90,58,48,.9),rgba(28,26,34,.82),rgba(42,58,102,.88)) !important;border:1.5px solid rgba(255,255,255,.5) !important;border-radius:28px !important;box-shadow:inset 1px 1px 2px rgba(255,255,255,.6),inset -1px -1px 2px rgba(255,255,255,.3),inset 0 0 24px rgba(255,255,255,.12);text-shadow:0 1px 3px rgba(0,0,0,.6)}#pw2{padding-right:16px}#pw2::first-line{font-size:17px;font-weight:700;color:#7CF2D0}</style>');
 </script>
 </body>
 </html>
