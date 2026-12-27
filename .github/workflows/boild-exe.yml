@@ -1,0 +1,40 @@
+name: Build Windows EXE
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build
+        shell: bash
+        run: |
+          mkdir app
+          cp index.html app/
+          cat > app/main.js <<'EOF'
+          const { app, BrowserWindow } = require('electron');
+          app.whenReady().then(() => {
+            const w = new BrowserWindow({ width: 440, height: 860, autoHideMenuBar: true, title: 'Сфера' });
+            w.loadFile('index.html');
+          });
+          app.on('window-all-closed', () => app.quit());
+          EOF
+          cat > app/package.json <<'EOF'
+          {
+            "name": "sfera", "version": "1.0.0", "main": "main.js",
+            "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
+            "build": { "appId": "ru.sfera.diary", "productName": "Sfera", "win": { "target": "portable" } }
+          }
+          EOF
+          cd app
+          npm install
+          npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sfera-exe
+          path: app/dist/*.exe
